@@ -314,9 +314,120 @@ button{font-family:inherit;cursor:pointer}
   </div>
   </sc-if>
 
+
+  <sc-if value="{{isPagesTool}}" hint-placeholder-val="{{false}}">
+  <div style="margin-top:16px;padding:30px 32px;border:1px solid var(--line,#E4DED3);border-radius:28px;background:var(--bg,#FAF9F7)">
+    <input id="pw-pgs" type="file" multiple accept="application/pdf,.pdf,image/*,.heic,.heif" onChange="{{pg.onPick}}" style="display:none" aria-label="{{pg.choose}}">
+    <div style="display:flex;align-items:center;gap:10px;font-size:8px;font-weight:700;letter-spacing:0.16em;color:var(--olive-t,#5A6B47)"><span style="display:block;width:24px;height:1px;background:currentColor"></span>{{pg.eyebrow}}</div>
+    <h2 style="margin:10px 0 0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:clamp(16px,2.2vw,22px)">{{pg.title}}</h2>
+    <p style="margin:8px 0 0;font-size:10px;line-height:1.6;color:var(--sub,#6B5F54)">{{pg.desc}}</p>
+    <div onDragOver="{{onDragOver}}" onDragLeave="{{onDragLeave}}" onDrop="{{pg.onDrop}}" style="margin-top:20px;padding:20px;border:1.5px dashed {{dropBorder}};border-radius:20px;background:var(--card,#FFFFFF);text-align:center">
+      <button class="mg-in" onClick="{{pg.pick}}" style="min-height:48px;padding:0 26px;border:0;border-radius:14px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-weight:700;font-size:11px">{{pg.choose}}</button>
+      <div style="margin-top:8px;font-size:9px;color:var(--sub,#8A7C6E)">{{pg.hint}}</div>
+    </div>
+    <sc-if value="{{pg.has}}" hint-placeholder-val="{{false}}">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px">
+        <span style="flex:1 1 140px;font-size:11px;font-weight:700;color:var(--brand-t,#4B372D)">{{pg.count}}</span>
+        <button class="dk-s" onClick="{{pg.selAll}}" style="min-height:44px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:var(--card,#FFFFFF);color:var(--brand-t,#4B372D);font-size:10px;font-weight:600">{{pg.selAllTxt}}</button>
+        <button class="dk-s" onClick="{{pg.selNone}}" style="min-height:44px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:var(--card,#FFFFFF);color:var(--brand-t,#4B372D);font-size:10px;font-weight:600">{{pg.selNoneTxt}}</button>
+        <button class="dk-s" onClick="{{pg.delSel}}" style="min-height:44px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:var(--card,#FFFFFF);color:var(--brand-t,#4B372D);font-size:10px;font-weight:600;color:var(--err,#A4472F);opacity:{{pg.delSelOp}};pointer-events:{{pg.delSelPe}}">{{pg.delSelTxt}}</button>
+        <button class="dk-s" onClick="{{pg.clear}}" style="min-height:44px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:var(--card,#FFFFFF);color:var(--brand-t,#4B372D);font-size:10px;font-weight:600">{{pg.clearTxt}}</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px;margin-top:12px">
+        <sc-for list="{{pg.items}}" as="it" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border:{{it.sw}} solid {{it.bd}};border-radius:16px;background:var(--card,#FFFFFF)">
+            <button onClick="{{it.toggle}}" aria-pressed="{{it.sel}}" aria-label="{{it.selLabel}}" style="width:130px;height:130px;display:flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:var(--tint,#F3F0EA);padding:0;overflow:hidden">
+              <img src="{{it.src}}" alt="" draggable="false" style="width:{{it.w}}px;height:{{it.h}}px;transform:rotate({{it.rot}}deg);transition:transform .2s;background:#FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,0.18)">
+            </button>
+            <div style="font-size:10px;font-weight:700">{{it.n}}</div>
+            <div style="display:flex;gap:4px">
+              <button class="dk-s" aria-label="{{pg.leftL}}" title="{{pg.leftL}}" onClick="{{it.left}}" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line,#E4DED3);border-radius:10px;background:var(--card,#FFFFFF);color:var(--brand-t,#4B372D);padding:0;opacity:{{it.lOp}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <button class="dk-s" aria-label="{{pg.rightL}}" title="{{pg.rightL}}" onClick="{{it.right}}" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line,#E4DED3);border-radius:10px;background:var(--card,#FFFFFF);color:var(--brand-t,#4B372D);padding:0;opacity:{{it.rOp}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+              <button class="dk-s" aria-label="{{pg.rotL}}" title="{{pg.rotL}}" onClick="{{it.rotate}}" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line,#E4DED3);border-radius:10px;background:var(--card,#FFFFFF);color:var(--brand-t,#4B372D);padding:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5"/></svg></button>
+              <button class="dk-s" aria-label="{{pg.rmL}}" title="{{pg.rmL}}" onClick="{{it.rm}}" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line,#E4DED3);border-radius:10px;background:var(--card,#FFFFFF);color:var(--brand-t,#4B372D);padding:0;color:var(--err,#A4472F)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="margin-top:22px;padding-top:20px;border-top:1px solid var(--line,#E8E3DA)">
+        <label for="pw-pgwm" style="display:block;font-size:10px;font-weight:700">{{pg.wmLabel}}</label>
+        <input id="pw-pgwm" type="text" maxlength="60" placeholder="{{pg.wmPh}}" style="width:100%;min-height:46px;margin-top:8px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:12px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font:500 12px 'Inter','Noto Sans SC',sans-serif;box-sizing:border-box">
+        <label style="display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font-size:11px;font-weight:600"><input id="pw-pgnum" type="checkbox" style="width:20px;height:20px;accent-color:var(--brand-t,#4B372D)">{{pg.numLabel}}</label>
+      </div>
+      <button class="mg-in" onClick="{{pg.dlAll}}" style="width:100%;min-height:52px;margin-top:10px;border:0;border-radius:14px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-weight:700;font-size:12px">{{pg.dlAllTxt}}</button>
+      <button class="mg-in" onClick="{{pg.dlSel}}" style="width:100%;min-height:48px;margin-top:10px;border:1px solid var(--brand-t,#4B372D);border-radius:14px;background:transparent;color:var(--brand-t,#4B372D);font-weight:700;font-size:11px;opacity:{{pg.dlSelOp}};pointer-events:{{pg.dlSelPe}}">{{pg.dlSelTxt}}</button>
+      <button class="mg-in" onClick="{{pg.split}}" style="width:100%;min-height:48px;margin-top:10px;border:1px solid var(--brand-t,#4B372D);border-radius:14px;background:transparent;color:var(--brand-t,#4B372D);font-weight:700;font-size:11px">{{pg.splitTxt}}</button>
+    </sc-if>
+    <sc-if value="{{pg.busy}}" hint-placeholder-val="{{false}}"><div role="progressbar" style="margin-top:10px"><div style="height:6px;border-radius:99px;background:var(--line,#E6DDD2);overflow:hidden"><div style="height:100%;width:{{pg.pw}}%;background:#5A6B47;border-radius:99px;transition:width .25s"></div></div><div style="margin-top:6px;font-size:10px;font-weight:600;color:var(--sub,#6B5E54)">{{pg.pt}}</div></div></sc-if>
+    <div role="status" style="margin-top:10px;font-size:10px;font-weight:600;color:var(--err,#A4472F)">{{pg.err}}</div>
+    <div style="margin-top:8px;font-size:9px;line-height:1.6;color:var(--sub,#8A7C6E)">{{pg.note}}</div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{isImgTool}}" hint-placeholder-val="{{false}}">
+  <div style="margin-top:16px;padding:30px 32px;border:1px solid var(--line,#E4DED3);border-radius:28px;background:var(--bg,#FAF9F7)">
+    <input id="pw-imgt" type="file" multiple accept="image/*,.heic,.heif" onChange="{{itl.onPick}}" style="display:none" aria-label="{{itl.choose}}">
+    <div style="display:flex;align-items:center;gap:10px;font-size:8px;font-weight:700;letter-spacing:0.16em;color:var(--olive-t,#5A6B47)"><span style="display:block;width:24px;height:1px;background:currentColor"></span>{{itl.eyebrow}}</div>
+    <h2 style="margin:10px 0 0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:clamp(16px,2.2vw,22px)">{{itl.title}}</h2>
+    <p style="margin:8px 0 0;font-size:10px;line-height:1.6;color:var(--sub,#6B5F54)">{{itl.desc}}</p>
+    <div onDragOver="{{onDragOver}}" onDragLeave="{{onDragLeave}}" onDrop="{{itl.onDrop}}" style="margin-top:20px;padding:20px;border:1.5px dashed {{dropBorder}};border-radius:20px;background:var(--card,#FFFFFF);text-align:center">
+      <button class="mg-in" onClick="{{itl.pick}}" style="min-height:48px;padding:0 26px;border:0;border-radius:14px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-weight:700;font-size:11px">{{itl.choose}}</button>
+      <div style="margin-top:8px;font-size:9px;color:var(--sub,#8A7C6E)">{{itl.hint}}</div>
+    </div>
+    <sc-if value="{{itl.has}}" hint-placeholder-val="{{false}}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:10px;font-weight:700;color:var(--brand-t,#4B372D)">
+        <span>{{itl.count}}</span>
+        <button class="dk-s" onClick="{{itl.clear}}" style="min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--err,#A4472F);font-size:10px;font-weight:600">{{itl.clearTxt}}</button>
+      </div>
+      <sc-for list="{{itl.files}}" as="f" hint-placeholder-count="2">
+        <div style="display:flex;align-items:center;gap:12px;padding:6px 6px 6px 14px;margin-top:6px;border:1px solid var(--tint,#EEE9E0);border-radius:12px;background:var(--card,#FFFFFF)">
+          <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">{{f.name}}</span>
+          <span style="flex:none;font-size:10px;color:var(--sub,#8A7C6E)">{{f.size}}</span>
+          <button class="dk-s" onClick="{{f.rm}}" aria-label="{{itl.rmL}}" style="flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--sub,#6B5F54)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+      </sc-for>
+    </sc-if>
+    <div style="margin-top:22px;padding-top:20px;border-top:1px solid var(--line,#E8E3DA)">
+      <div style="font-size:10px;font-weight:700">{{itl.szTitle}}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+        <sc-for list="{{itl.szOpts}}" as="o" hint-placeholder-count="5"><button class="dk-s" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;padding:0 14px;border:1px solid var(--brand-t,#4B372D);border-radius:999px;font-size:10px;font-weight:600;background:{{o.bg}};color:{{o.fg}}">{{o.text}}</button></sc-for>
+      </div>
+      <div style="margin-top:16px;font-size:10px;font-weight:700">{{itl.crTitle}}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+        <sc-for list="{{itl.crOpts}}" as="o" hint-placeholder-count="5"><button class="dk-s" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;padding:0 14px;border:1px solid var(--brand-t,#4B372D);border-radius:999px;font-size:10px;font-weight:600;background:{{o.bg}};color:{{o.fg}}">{{o.text}}</button></sc-for>
+      </div>
+      <div style="margin-top:16px;font-size:10px;font-weight:700">{{itl.fmTitle}}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+        <sc-for list="{{itl.fmOpts}}" as="o" hint-placeholder-count="4"><button class="dk-s" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;padding:0 14px;border:1px solid var(--brand-t,#4B372D);border-radius:999px;font-size:10px;font-weight:600;background:{{o.bg}};color:{{o.fg}}">{{o.text}}</button></sc-for>
+      </div>
+      <sc-if value="{{itl.showQ}}" hint-placeholder-val="{{true}}">
+        <label for="pw-imq" style="display:block;margin-top:16px;font-size:10px;font-weight:600;color:var(--sub,#6B5F54)">{{itl.qLabel}}: {{itl.q}}%</label>
+        <input id="pw-imq" type="range" min="40" max="100" step="1" value="{{itl.q}}" onChange="{{itl.setQ}}" style="width:100%;min-height:44px;accent-color:var(--brand-t,#4B372D)">
+      </sc-if>
+    </div>
+    <button class="mg-in" onClick="{{itl.go}}" style="width:100%;min-height:52px;margin-top:14px;border:0;border-radius:14px;background:{{itl.goBg}};color:#FFFFFF;font-weight:700;font-size:12px;pointer-events:{{itl.goPe}}">{{itl.goLabel}}</button>
+    <sc-if value="{{itl.busy}}" hint-placeholder-val="{{false}}"><div role="progressbar" style="margin-top:10px"><div style="height:6px;border-radius:99px;background:var(--line,#E6DDD2);overflow:hidden"><div style="height:100%;width:{{itl.pw}}%;background:#5A6B47;border-radius:99px;transition:width .25s"></div></div><div style="margin-top:6px;font-size:10px;font-weight:600;color:var(--sub,#6B5E54)">{{itl.pt}}</div></div></sc-if>
+    <div role="status" style="margin-top:10px;font-size:10px;font-weight:600;color:var(--err,#A4472F)">{{itl.err}}</div>
+    <div style="margin-top:8px;font-size:9px;line-height:1.6;color:var(--sub,#8A7C6E)">{{itl.note}}</div>
+    <sc-if value="{{itl.done}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top:18px;padding:18px;border:1px solid var(--tint,#E8DCCD);border-radius:18px;background:var(--tint,#F6EEE3)">
+        <div style="font-size:11px;font-weight:700;color:var(--brand-t,#4B372D)">{{itl.doneTxt}}</div>
+        <sc-for list="{{itl.results}}" as="r" hint-placeholder-count="2">
+          <div style="display:flex;align-items:center;gap:12px;padding:6px 6px 6px 14px;margin-top:8px;border:1px solid var(--line,#E4DED3);border-radius:12px;background:var(--card,#FFFFFF)">
+            <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">{{r.name}}</span>
+            <span style="flex:none;font-size:10px;color:var(--sub,#8A7C6E)">{{r.info}}</span>
+            <button class="mg-in" onClick="{{r.dl}}" style="flex:none;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-weight:700;font-size:10px">{{itl.dlTxt}}</button>
+          </div>
+        </sc-for>
+        <sc-if value="{{itl.many}}" hint-placeholder-val="{{false}}"><button class="mg-in" onClick="{{itl.all}}" style="width:100%;min-height:48px;margin-top:10px;border:1px solid var(--brand-t,#4B372D);border-radius:14px;background:transparent;color:var(--brand-t,#4B372D);font-weight:700;font-size:11px">{{itl.allTxt}}</button></sc-if>
+      </div>
+    </sc-if>
+  </div>
+  </sc-if>
+
   <sc-if value="{{isMergeTool}}" hint-placeholder-val="{{false}}">
   <div style="margin-top:16px;padding:30px 32px;border:1px solid var(--line,#E4DED3);border-radius:28px;background:var(--bg,#FAF9F7)">
-    <input id="pw-mrg" type="file" multiple accept="application/pdf,.pdf,image/*" onChange="{{mg2.onPick}}" style="display:none" aria-label="{{mg2.choose}}">
+    <input id="pw-mrg" type="file" multiple accept="application/pdf,.pdf,image/*,.heic,.heif" onChange="{{mg2.onPick}}" style="display:none" aria-label="{{mg2.choose}}">
     <div style="display:flex;align-items:center;gap:10px;font-size:8px;font-weight:700;letter-spacing:0.16em;color:var(--olive-t,#5A6B47)"><span style="display:block;width:26px;height:1px;background:#5A6B47"></span>{{mg2.eyebrow}}</div>
     <h2 style="margin:10px 0 0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:clamp(16px,2.2vw,22px)">{{mg2.title}}</h2>
     <p style="margin:8px 0 0;font-size:10px;line-height:1.6;color:var(--sub,#6B5F54)">{{mg2.desc}}</p>
@@ -805,13 +916,26 @@ class Component extends DCLogic {
       this._t1 = setTimeout(() => this.setState({ prog: 100 }), 60);
       this._t2 = setTimeout(() => this.setState({ phase: 2 }), 2100);
     };
-    const loadImg = (file) => new Promise((res, rej) => {
+    const loadImg0 = (file) => new Promise((res, rej) => {
       const url = URL.createObjectURL(file);
       const im = new Image();
       im.onload = () => { URL.revokeObjectURL(url); res(im); };
       im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
       im.src = url;
     });
+    const isHeic = (f) => /heic|heif/i.test(f.type || '') || /\.(heic|heif)$/i.test(f.name || '');
+    const loadScript = (src) => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = () => res(); el.onerror = () => rej(new Error('load')); document.head.appendChild(el); });
+    const heicToJpeg = async (file) => {
+      if (!window.heic2any) await loadScript('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');
+      const out = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.92 });
+      return Array.isArray(out) ? out[0] : out;
+    };
+    const loadImg = async (file) => {
+      try { return await loadImg0(file); } catch (e) {
+        if (isHeic(file)) { const j = await heicToJpeg(file); return loadImg0(j); }
+        throw e;
+      }
+    };
     const toJpeg = async (file, q) => {
       const im = await loadImg(file);
       const w = im.naturalWidth, h = im.naturalHeight;
@@ -966,7 +1090,7 @@ class Component extends DCLogic {
     const CMAX = [0, 2560, 1920, 1280, 800];
     const syncC = () => this.setState({ cn: (this._cfiles || []).map((f, i) => ({ i, name: f.name, size: f.size })), cdone: false, cerr: '' });
     const addConvFiles = (list) => {
-      const fs = Array.from(list || []).filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|pdf)$/i.test(f.name) || /pdf$/i.test(f.type));
+      const fs = Array.from(list || []).filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic|heif|pdf)$/i.test(f.name) || /pdf$/i.test(f.type));
       if (!fs.length) { this.setState({ cerr: t.errNone }); return; }
       this._cfiles = (this._cfiles || []).concat(fs).slice(0, 50);
       syncC();
@@ -1285,8 +1409,8 @@ class Component extends DCLogic {
         if (!e || e.code !== 'declined') this.setState({ err: t.saveFail });
       }
     };
-    const reset = () => { resetTimers(); this._pdf = null; this._leaves = null; this._epages = null; this._cfiles = []; this._cres = []; this._kfile = null; this._kpdf = null; this._kimg = null; this.setState({ kf: null, kdone: false, kerr: '', kres: null, cn: [], cdone: false, cerr: '', cres: [], epi: 0, items: {}, esel: 0, phase: 0, prog: 0, err: '', fb: 0, shareCode: '', shareErr: '', sharedView: false }); };
-    const setTool = (id) => () => { resetTimers(); this._pdf = null; this._leaves = null; this._epages = null; this._cfiles = []; this._cres = []; this._kfile = null; this._kpdf = null; this._kimg = null; this.setState({ kf: null, kdone: false, kerr: '', kres: null, cn: [], cdone: false, cerr: '', cres: [], epi: 0, items: {}, esel: 0, tool: id, phase: 0, prog: 0, err: '', fb: 0, shareCode: '', shareErr: '', sharedView: false }); };
+    const reset = () => { resetTimers(); this._pdf = null; this._leaves = null; this._epages = null; this._cfiles = []; this._cres = []; this._kfile = null; this._kpdf = null; this._kimg = null; this._pg = []; this._imf = []; this._imo = []; this.setState({ pgn: 0, pgerr: '', imn: 0, imdone: false, imerr: '', kf: null, kdone: false, kerr: '', kres: null, cn: [], cdone: false, cerr: '', cres: [], epi: 0, items: {}, esel: 0, phase: 0, prog: 0, err: '', fb: 0, shareCode: '', shareErr: '', sharedView: false }); };
+    const setTool = (id) => () => { resetTimers(); this._pdf = null; this._leaves = null; this._epages = null; this._cfiles = []; this._cres = []; this._kfile = null; this._kpdf = null; this._kimg = null; this._pg = []; this._imf = []; this._imo = []; this.setState({ pgn: 0, pgerr: '', imn: 0, imdone: false, imerr: '', kf: null, kdone: false, kerr: '', kres: null, cn: [], cdone: false, cerr: '', cres: [], epi: 0, items: {}, esel: 0, tool: id, phase: 0, prog: 0, err: '', fb: 0, shareCode: '', shareErr: '', sharedView: false }); };
     const au = {
       open: !!s.authOpen, isUp: s.authTab === 'up', hasMsg: !!s.authMsg, msg: s.authMsg,
       openIt: () => this.setState({ authOpen: true, authMsg: '' }),
@@ -1322,6 +1446,8 @@ class Component extends DCLogic {
       { id: 'pdfe', n: ['PDF Edit', 'PDF 编辑'], def: 'edit', icon: 'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z',
         groups: [{ t: ['Edit and tidy', '编辑与整理'], items: [['edit', ['Edit PDF', '编辑 PDF']], ['compress', ['Compress files', '压缩文件']]] }] },
       { id: 'merge', n: ['Merge PDF', '合并 PDF'], def: 'merge', icon: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5' },
+      { id: 'pgs', n: ['Pages', '页面整理'], def: 'pages', icon: 'M7 3h8l4 4v14H7zM15 3v4h4M10 13h6M10 17h6' },
+      { id: 'imgt', n: ['Image tools', '图片工具'], def: 'imgt', icon: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01' },
       { id: 'flip', n: ['Flipbook', '翻页书'], def: 'flip', icon: 'M12 6c-1.5-1.3-3.5-2-6-2H3v14h3c2.5 0 4.5.7 6 2m0-14c1.5-1.3 3.5-2 6-2h3v14h-3c-2.5 0-4.5.7-6 2m0-14v14' }
     ];
     const curCat = CATS.find((c) => c.id === s.cat) || CATS[0];
@@ -1604,7 +1730,7 @@ class Component extends DCLogic {
     const isMg = s.tool === 'merge';
     const mfiles = this._mf || [];
     const addMerge = (list) => {
-      const ok = Array.from(list || []).filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) || /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name));
+      const ok = Array.from(list || []).filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) || /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name));
       if (!ok.length) { this.setState({ merr: 'none', mdone: false }); return; }
       this._mid = this._mid || 0;
       this._mf = (this._mf || []).concat(ok.map((f) => ({ id: ++this._mid, f, pdf: /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) })));
@@ -1655,6 +1781,202 @@ class Component extends DCLogic {
       dlTxt: L(['Download PDF', '下载 PDF']),
       dl: () => { if (this._mpdf) saveBlob('pixelway-merged.pdf', new Blob([this._mpdf], { type: 'application/pdf' })); }
     };
+    const isPgs = s.tool === 'pages';
+    const pgList = this._pg || [];
+    const pgBump = () => this.setState({ pgn: ((this.state || {}).pgn || 0) + 1 });
+    const PG_MAX = 200;
+    const addPages = async (list) => {
+      const st = this.state || {}; if (st.pgbusy) return;
+      const fs = Array.from(list || []).filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) || /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name));
+      if (!fs.length) { this.setState({ pgerr: 'none' }); return; }
+      this.setState({ pgbusy: true, pgerr: '', bn: 0, bof: 0 }); await tick();
+      let skipped = 0;
+      try {
+        this._pg = this._pg || []; this._pgid = this._pgid || 0;
+        let fi = 0;
+        for (const f of fs) {
+          if (this._pg.length >= PG_MAX) break;
+          await setProg(fi++, fs.length);
+          let raws = [];
+          if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) {
+            raws = (await pdfPagesAny(new Uint8Array(await f.arrayBuffer()), false, (i, n) => setProg(i, n))).map((b) => ({ bytes: b }));
+          } else {
+            try { const r = await toJpeg(f, 0.92); raws = [{ bytes: r.bytes }]; } catch (e) { raws = []; }
+          }
+          if (!raws.length) { skipped++; continue; }
+          for (const r of raws) {
+            if (this._pg.length >= PG_MAX) break;
+            const im = await loadImg(new Blob([r.bytes], { type: 'image/jpeg' }));
+            const w = im.naturalWidth, h = im.naturalHeight; const k = Math.min(1, 260 / Math.max(w, h));
+            const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+            this._pg.push({ id: ++this._pgid, bytes: r.bytes, w, h, rot: 0, sel: false, src: c.toDataURL('image/jpeg', 0.72) });
+          }
+        }
+        this.setState({ pgbusy: false, pgerr: (!this._pg.length ? 'nopages' : skipped ? 'skip' : ''), pgn: ((this.state || {}).pgn || 0) + 1 });
+      } catch (e) { this.setState({ pgbusy: false, pgerr: 'fail', pgn: ((this.state || {}).pgn || 0) + 1 }); }
+    };
+    const pgMove = (i, d) => { const a = this._pg || []; const j = i + d; if (j < 0 || j >= a.length) return; const x = a[i]; a[i] = a[j]; a[j] = x; pgBump(); };
+    const pgOpts = () => ({ wm: ((document.getElementById('pw-pgwm') || {}).value || '').trim(), num: !!((document.getElementById('pw-pgnum') || {}).checked) });
+    const pgOut = async (p, num, total, o) => {
+      if (!p.rot && !o.wm && !o.num) return { w: p.w, h: p.h, bytes: p.bytes };
+      const im = await loadImg(new Blob([p.bytes], { type: 'image/jpeg' }));
+      const sw = im.naturalWidth, sh = im.naturalHeight; const r = p.rot % 360; const odd = r % 180 !== 0;
+      const w = odd ? sh : sw, h = odd ? sw : sh;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+      g.save(); g.translate(w / 2, h / 2); g.rotate(r * Math.PI / 180); g.drawImage(im, -sw / 2, -sh / 2); g.restore();
+      const FF = "'Inter','Noto Sans SC',sans-serif";
+      if (o.wm) {
+        g.save(); g.translate(w / 2, h / 2); g.rotate(-Math.atan2(h, w));
+        let fs = Math.min(w, h) * 0.14; g.font = '700 ' + fs + 'px ' + FF;
+        const tw = g.measureText(o.wm).width; const lim = Math.hypot(w, h) * 0.7; if (tw > lim) { fs = fs * lim / tw; g.font = '700 ' + fs + 'px ' + FF; }
+        g.globalAlpha = 0.18; g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.wm, 0, 0); g.restore();
+      }
+      if (o.num) {
+        const fs = Math.max(10, Math.round(Math.min(w, h) * 0.028)); g.font = '600 ' + fs + 'px ' + FF;
+        g.fillStyle = '#333'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(num + ' / ' + total, w / 2, h - fs * 1.1);
+      }
+      const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.92));
+      c.width = c.height = 0;
+      return { w, h, bytes: new Uint8Array(await blob.arrayBuffer()) };
+    };
+    const pgRun = async (fn) => {
+      if ((this.state || {}).pgbusy) return;
+      this.setState({ pgbusy: true, pgerr: '', bn: 0, bof: 0 }); await tick();
+      try { await fn(); this.setState({ pgbusy: false, pgerr: '' }); } catch (e) { this.setState({ pgbusy: false, pgerr: 'fail' }); }
+    };
+    const pgDlAll = () => pgRun(async () => {
+      const list = this._pg || []; const o = pgOpts(); const pages = [];
+      for (let i = 0; i < list.length; i++) { await setProg(i, list.length); pages.push(await pgOut(list[i], i + 1, list.length, o)); }
+      await saveBlob('pixelway-pages.pdf', new Blob([buildPdf(pages, 2, 0)], { type: 'application/pdf' }));
+    });
+    const pgDlSel = () => pgRun(async () => {
+      const list = (this._pg || []).filter((x) => x.sel); const o = pgOpts(); const pages = [];
+      for (let i = 0; i < list.length; i++) { await setProg(i, list.length); pages.push(await pgOut(list[i], i + 1, list.length, o)); }
+      await saveBlob('pixelway-selected-pages.pdf', new Blob([buildPdf(pages, 2, 0)], { type: 'application/pdf' }));
+    });
+    const pgSplit = () => pgRun(async () => {
+      const list = this._pg || []; const o = pgOpts(); const ents = [];
+      for (let i = 0; i < list.length; i++) {
+        await setProg(i, list.length);
+        const pg1 = await pgOut(list[i], i + 1, list.length, o);
+        ents.push({ name: 'page-' + String(i + 1).padStart(3, '0') + '.pdf', bytes: buildPdf([pg1], 2, 0) });
+      }
+      await saveBlob('pixelway-split-pages.zip', zipStore(ents));
+    });
+    const pgSelN = pgList.filter((x) => x.sel).length;
+    const pg = {
+      eyebrow: L(['PAGES', '页面整理']), title: L(['Organise PDF pages', '整理 PDF 页面']),
+      desc: L(['Delete, reorder and rotate pages, split a PDF into single pages, pull out the pages you need, and add a watermark or page numbers.', '删除、排序、旋转页面,把 PDF 拆成单页,提取需要的页面,还可以加水印和页码。']),
+      choose: L(['Choose PDF or images', '选择 PDF 或图片']), hint: L(['PDF, JPG, PNG, WebP, HEIC · up to ' + PG_MAX + ' pages', '支持 PDF、JPG、PNG、WebP、HEIC · 最多 ' + PG_MAX + ' 页']),
+      pick: () => { const el = document.getElementById('pw-pgs'); if (el) { el.value = ''; el.click(); } },
+      onPick: (e) => addPages(e.target.files),
+      onDrop: (e) => { e.preventDefault(); this.setState({ drag: false }); addPages(e.dataTransfer && e.dataTransfer.files); },
+      has: pgList.length > 0,
+      count: L([pgList.length + ' page' + (pgList.length > 1 ? 's' : '') + (pgSelN ? ' · ' + pgSelN + ' selected' : ''), pgList.length + ' 页' + (pgSelN ? ' · 已选 ' + pgSelN + ' 页' : '')]),
+      selAllTxt: L(['Select all', '全选']), selNoneTxt: L(['Select none', '取消选择']), delSelTxt: L(['Delete selected', '删除所选']), clearTxt: L(['Clear all', '全部清除']),
+      selAll: () => { pgList.forEach((x) => { x.sel = true; }); pgBump(); },
+      selNone: () => { pgList.forEach((x) => { x.sel = false; }); pgBump(); },
+      delSel: () => { this._pg = pgList.filter((x) => !x.sel); pgBump(); },
+      clear: () => { this._pg = []; this.setState({ pgerr: '' }); pgBump(); },
+      delSelOp: pgSelN ? 1 : 0.4, delSelPe: pgSelN ? 'auto' : 'none',
+      items: pgList.map((p, i) => {
+        const k = Math.min(130 / p.w, 130 / p.h);
+        return {
+          src: p.src, w: Math.round(p.w * k), h: Math.round(p.h * k), rot: p.rot, n: i + 1,
+          sel: p.sel, bd: p.sel ? 'var(--brand-b,#4B372D)' : 'var(--line,#E4DED3)', sw: p.sel ? '2px' : '1px',
+          selLabel: L(['Select page ' + (i + 1), '选择第 ' + (i + 1) + ' 页']),
+          toggle: () => { p.sel = !p.sel; pgBump(); },
+          left: () => pgMove(i, -1), right: () => pgMove(i, 1),
+          rotate: () => { p.rot = (p.rot + 90) % 360; pgBump(); },
+          rm: () => { this._pg.splice(i, 1); pgBump(); },
+          lOp: i === 0 ? 0.35 : 1, rOp: i === pgList.length - 1 ? 0.35 : 1
+        };
+      }),
+      leftL: L(['Move earlier', '前移']), rightL: L(['Move later', '后移']), rotL: L(['Rotate 90°', '旋转 90°']), rmL: L(['Delete page', '删除此页']),
+      wmLabel: L(['Watermark text (optional)', '水印文字(可选)']), wmPh: L(['e.g. CONFIDENTIAL', '例如:机密']),
+      numLabel: L(['Add page numbers', '添加页码']),
+      dlAllTxt: L(['Download PDF (' + pgList.length + ' pages)', '下载 PDF(' + pgList.length + ' 页)']), dlAll: pgDlAll,
+      dlSelTxt: L(['Download selected pages only (' + pgSelN + ')', '只下载所选页面(' + pgSelN + ')']), dlSel: pgDlSel, dlSelOp: pgSelN ? 1 : 0.4, dlSelPe: pgSelN ? 'auto' : 'none',
+      splitTxt: L(['Split into single pages (ZIP)', '拆成单页 PDF(ZIP)']), split: pgSplit,
+      busy: !!s.pgbusy, pw: pw(), pt: pt(),
+      err: s.pgerr === 'none' ? L(['Please choose PDF or image files.', '请选择 PDF 或图片文件。']) : s.pgerr === 'nopages' ? L(['No pages could be read. The PDF may be protected, or the PDF reader could not load (check your connection).', '没有读取到任何页面。PDF 可能有密码,或 PDF 读取组件没能加载(请检查网络)。']) : s.pgerr === 'skip' ? L(['Some files could not be read and were skipped.', '有些文件无法读取,已跳过。']) : s.pgerr === 'fail' ? L(['Something went wrong. Please try again.', '出错了,请再试一次。']) : '',
+      note: L(['Pages are saved as pictures, so text in the new PDF can’t be selected. Nothing leaves your device.', '页面会以图片形式保存,新 PDF 里的文字无法再选取。文件不会离开你的设备。'])
+    };
+
+    const isImg = s.tool === 'imgt';
+    const IMAX = [0, 2560, 1920, 1280, 800, 400];
+    const ICROP = [0, 1, 4 / 3, 3 / 4, 16 / 9, 9 / 16];
+    const imFiles = this._imf || [];
+    const imBump = () => this.setState({ imn: ((this.state || {}).imn || 0) + 1, imdone: false, imerr: '' });
+    const addImgs = (list) => {
+      const fs = Array.from(list || []).filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name));
+      if (!fs.length) { this.setState({ imerr: 'none' }); return; }
+      this._imf = (this._imf || []).concat(fs).slice(0, 50); imBump();
+    };
+    const runImg = async () => {
+      const st = this.state || {}; const files = this._imf || []; if (!files.length || st.imbusy) return;
+      this.setState({ imbusy: true, imdone: false, imerr: '', bn: 0, bof: 0 }); await tick();
+      const outs = [];
+      try {
+        const ratio = ICROP[st.imcr || 0]; const lim = IMAX[st.imsz || 0]; const q = (st.imq || 90) / 100; const fmi = st.imfm || 0;
+        let fi = 0;
+        for (const f of files) {
+          await setProg(fi++, files.length);
+          const im = await loadImg(f);
+          const sw = im.naturalWidth, sh = im.naturalHeight; let cw = sw, ch = sh, sx = 0, sy = 0;
+          if (ratio) { if (sw / sh > ratio) { cw = Math.round(sh * ratio); sx = Math.round((sw - cw) / 2); } else { ch = Math.round(sw / ratio); sy = Math.round((sh - ch) / 2); } }
+          let k = lim ? Math.min(1, lim / Math.max(cw, ch)) : 1;
+          if (cw * k * ch * k > 64e6) k = Math.sqrt(64e6 / (cw * ch));
+          const w = Math.max(1, Math.round(cw * k)), h = Math.max(1, Math.round(ch * k));
+          let mime = 'image/jpeg', ext = 'jpg';
+          if (fmi === 2 || (fmi === 0 && /png$/i.test(f.type || f.name))) { mime = 'image/png'; ext = 'png'; }
+          else if (fmi === 3 || (fmi === 0 && /webp$/i.test(f.type || f.name))) { mime = 'image/webp'; ext = 'webp'; }
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const g = c.getContext('2d'); if (mime === 'image/jpeg') { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); }
+          g.imageSmoothingQuality = 'high'; g.drawImage(im, sx, sy, cw, ch, 0, 0, w, h);
+          const blob = await new Promise((r) => c.toBlob(r, mime, q));
+          c.width = c.height = 0;
+          if (!blob || (mime === 'image/webp' && blob.type !== 'image/webp')) { const er = new Error('enc'); er.webp = mime === 'image/webp'; throw er; }
+          outs.push({ name: f.name.replace(/\.[^.]+$/, '') + '-edited.' + ext, blob, w, h });
+        }
+        this._imo = outs;
+        this.setState({ imbusy: false, imdone: true, imres: outs.map((o) => ({ name: o.name, size: o.blob.size, w: o.w, h: o.h })) });
+      } catch (e) { this.setState({ imbusy: false, imerr: e && e.webp ? 'webp' : 'fail' }); }
+    };
+    const imSaveAll = async () => {
+      const ents = []; for (const o of (this._imo || [])) ents.push({ name: o.name, bytes: new Uint8Array(await o.blob.arrayBuffer()) });
+      saveBlob('pixelway-edited-images.zip', zipStore(ents));
+    };
+    const imOpt = (arr, key, fmt) => arr.map((v, i) => { const on = ((s[key] || 0) === i); return { text: fmt(v, i), on, bg: on ? 'var(--brand-b,#4B372D)' : 'transparent', fg: on ? '#FFFFFF' : 'var(--brand-t,#4B372D)', pick: () => this.setState({ [key]: i, imdone: false }) }; });
+    const imFmI = s.imfm || 0;
+    const itl = {
+      eyebrow: L(['IMAGE TOOLS', '图片工具']), title: L(['Resize, crop and clean photos', '调整大小、裁剪并清理照片']),
+      desc: L(['Shrink or crop pictures and remove hidden camera and location details. iPhone HEIC photos work too.', '缩小或裁剪图片,并去掉相机和位置等隐藏信息。也支持 iPhone 的 HEIC 照片。']),
+      choose: L(['Choose images', '选择图片']), hint: L(['JPG, PNG, WebP, HEIC and more · up to 50 files', '支持 JPG、PNG、WebP、HEIC 等 · 最多 50 张']),
+      pick: () => { const el = document.getElementById('pw-imgt'); if (el) { el.value = ''; el.click(); } },
+      onPick: (e) => addImgs(e.target.files),
+      onDrop: (e) => { e.preventDefault(); this.setState({ drag: false }); addImgs(e.dataTransfer && e.dataTransfer.files); },
+      has: imFiles.length > 0,
+      files: imFiles.map((f, i) => ({ name: f.name, size: fmtKB(f.size), rm: () => { this._imf.splice(i, 1); imBump(); } })),
+      rmL: L(['Remove', '移除']),
+      clear: () => { this._imf = []; this._imo = []; this.setState({ imdone: false, imerr: '' }); imBump(); }, clearTxt: L(['Clear all', '全部清除']),
+      count: L([imFiles.length + ' file' + (imFiles.length > 1 ? 's' : ''), imFiles.length + ' 个文件']),
+      szTitle: L(['Resize (longest side)', '调整大小(最长边)']), szOpts: imOpt(IMAX, 'imsz', (v) => v ? v + ' px' : L(['Original', '原始大小'])),
+      crTitle: L(['Crop to shape (centred)', '裁剪形状(居中)']), crOpts: imOpt(ICROP, 'imcr', (v, i) => ['No crop', '1:1', '4:3', '3:4', '16:9', '9:16'][i] === 'No crop' ? L(['No crop', '不裁剪']) : ['No crop', '1:1', '4:3', '3:4', '16:9', '9:16'][i]),
+      fmTitle: L(['Save as', '保存格式']), fmOpts: imOpt([0, 1, 2, 3], 'imfm', (v) => [L(['Same as original', '保持原格式']), 'JPG', 'PNG', 'WebP'][v]),
+      showQ: imFmI !== 2, q: s.imq || 90, qLabel: L(['Quality', '质量']),
+      setQ: (e) => this.setState({ imq: parseInt(e.target.value, 10) || 90, imdone: false }),
+      go: runImg, goLabel: s.imbusy ? L(['Working…', '处理中…']) : imFiles.length ? L(['Apply to ' + imFiles.length + ' image' + (imFiles.length > 1 ? 's' : ''), '处理 ' + imFiles.length + ' 张图片']) : L(['Add images first', '请先添加图片']),
+      goBg: imFiles.length && !s.imbusy ? 'var(--brand-b,#4B372D)' : 'var(--dis,#CBB9AD)', goPe: imFiles.length && !s.imbusy ? 'auto' : 'none',
+      busy: !!s.imbusy, pw: pw(), pt: pt(),
+      err: s.imerr === 'none' ? L(['Please choose image files.', '请选择图片文件。']) : s.imerr === 'webp' ? L(['This browser can’t save WebP. Choose JPG or PNG instead.', '这个浏览器不能保存 WebP,请改选 JPG 或 PNG。']) : s.imerr === 'fail' ? L(['One of the images could not be processed. HEIC photos need an internet connection the first time.', '有图片无法处理。HEIC 照片首次使用需要联网。']) : '',
+      note: L(['Saving re-draws every picture, which removes camera details, GPS location and other hidden data. Nothing leaves your device.', '保存时会重新绘制图片,因此相机信息、GPS 位置等隐藏数据都会被去掉。文件不会离开你的设备。']),
+      done: !!s.imdone, doneTxt: L(['Done. Your edited images are ready.', '完成,处理后的图片已准备好。']), dlTxt: L(['Download', '下载']),
+      results: (s.imres || []).map((r, i) => ({ name: r.name, info: r.w + '×' + r.h + ' · ' + fmtKB(r.size), dl: () => saveBlob(r.name, (this._imo || [])[i].blob) })),
+      many: (s.imres || []).length > 1, all: imSaveAll, allTxt: L(['Download all (ZIP)', '全部下载(ZIP)'])
+    };
     const kr = s.kres;
     const kp = {
       name: s.kf ? s.kf.name + ' · ' + fmtKB(s.kf.size) : t.pfNone,
@@ -1671,6 +1993,7 @@ class Component extends DCLogic {
       dl: () => { const bn = s.kf ? s.kf.name.replace(/\.[^.]+$/, '') : 'file'; if (this._kimg) saveBlob(bn + '-compressed.' + (this._kext || 'jpg'), this._kimg); else if (this._kpdf) saveBlob(bn + '-compressed.pdf', new Blob([this._kpdf], { type: 'application/pdf' })); }
     };
     return {
+      pg, isPagesTool: isPgs, itl, isImgTool: isImg,
       mg2, isMergeTool: isMg,
       kp, isCompressTool: s.tool === 'compress',
       pf, isPdfTool: s.tool === 'pdf',
@@ -1697,7 +2020,7 @@ class Component extends DCLogic {
       cur: { name: L(tool.n), desc: L(tool.d), drop: L(tool.drop), hint: L(tool.hint), busy: L(tool.busy), done: L(tool.done), dl: L(tool.dl) },
       isIdle: s.phase === 0, isBusy: s.phase === 1, isDone: s.phase === 2 && !isFlip && !isEdit,
       prog: s.prog, start, reset, onFiles, download,
-      accept: (isEdit || isFlip || isConv) ? 'application/pdf,.pdf,image/*' : (isReal ? 'image/*' : '*/*'),
+      accept: (isEdit || isFlip || isConv) ? 'application/pdf,.pdf,image/*,.heic,.heif' : (isReal ? 'image/*' : '*/*'),
       errMsg: s.err ? s.err : errTxt(s.openErr),
       demoNote: isReal ? '' : t.demo,
       meta: isReal && this._pdf ? t.metaReal(this._pages || 0, Math.max(1, Math.round(this._pdf.length / 1024))) : (zh ? '演示结果 · 未生成真实文件' : 'Demo result · no real file produced'),

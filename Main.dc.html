@@ -307,6 +307,22 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
       <h3 style="margin:20px 4px 0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-size:14px;font-weight:700;color:var(--ink,#1D1B18)">{{t.tool6h}}</h3>
       <p style="margin:8px 4px 4px;font-size:10px;line-height:1.7;color:var(--sub,#6B5F54)">{{t.tool6}}</p>
     </div>
+    <div class="lift" style="flex:1 1 340px;display:flex;flex-direction:column;padding:0">
+      <div class="fx-stage" aria-hidden="true">
+        <div class="fx-glow"></div>
+        <svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="#E8A25C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:50%;top:50%;margin:-42px 0 0 -42px"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 13h6M10 17h6"/></svg>
+      </div>
+      <h3 style="margin:20px 4px 0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-size:14px;font-weight:700;color:var(--ink,#1D1B18)">{{t.tool7h}}</h3>
+      <p style="margin:8px 4px 4px;font-size:10px;line-height:1.7;color:var(--sub,#6B5F54)">{{t.tool7}}</p>
+    </div>
+    <div class="lift" style="flex:1 1 340px;display:flex;flex-direction:column;padding:0">
+      <div class="fx-stage" aria-hidden="true">
+        <div class="fx-glow"></div>
+        <svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="#E8A25C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:50%;top:50%;margin:-42px 0 0 -42px"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01"/></svg>
+      </div>
+      <h3 style="margin:20px 4px 0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-size:14px;font-weight:700;color:var(--ink,#1D1B18)">{{t.tool8h}}</h3>
+      <p style="margin:8px 4px 4px;font-size:10px;line-height:1.7;color:var(--sub,#6B5F54)">{{t.tool8}}</p>
+    </div>
   </div>
 </section>
 
@@ -515,6 +531,8 @@ class Component extends DCLogic {
         tool3h: 'Merge PDF', tool3: 'Stack several PDFs into one clean file. Drag to reorder before you merge, and everything stays in your browser.',
         tool4h: 'Compress files', tool4: 'Make images and picture-based PDFs smaller without changing how they look. Pick a level and see the saving before you download.',
         tool5h: 'Flipbook PDF', tool5: 'Turn a PDF or pictures into a page-flipping book with a realistic page-curl effect. Export it as a file to share.',
+        tool7h: 'Organise PDF pages', tool7: 'Delete, reorder and rotate pages, split a PDF into single pages, pull out the ones you need, and add a watermark or page numbers.',
+        tool8h: 'Image tools', tool8: 'Resize and crop photos, and remove hidden camera and location details. iPhone HEIC photos work too.',
         tool6h: 'Edit PDF', tool6: 'Add text boxes right on the page and choose the font, size and colour. Cover old text with a colour block and type new text on top. The result is saved as a new PDF made of page pictures.',
         tryEyebrow: 'Try it', tryH2: 'Drag. Watch the size melt away.',
         tryP: 'You choose the balance between size and sharpness. See exactly what you save, before you download.',
@@ -571,6 +589,8 @@ class Component extends DCLogic {
         tool3h: '合并 PDF', tool3: '把多个 PDF 叠成一个干净的文件。合并前拖动排序,全程都在浏览器内完成。',
         tool4h: '压缩文件', tool4: '在不改变外观的前提下,让图片和以图片为主的 PDF 变小。选好压缩程度,下载前先看到节省了多少。',
         tool5h: '翻页 PDF', tool5: '把 PDF 或图片变成带真实卷页效果的翻页书,导出成文件就能分享给别人。',
+        tool7h: '整理 PDF 页面', tool7: '删除、排序、旋转页面,把 PDF 拆成单页,提取需要的页面,还可以加水印和页码。',
+        tool8h: '图片工具', tool8: '调整图片大小、裁剪,并去掉相机和位置等隐藏信息。也支持 iPhone 的 HEIC 照片。',
         tool6h: '编辑 PDF', tool6: '直接在页面上添加文字框,可选字体、大小和颜色。用色块盖住旧文字,再在上面写新文字。导出的是一个新的 PDF,每页是一张图片。',
         tryEyebrow: '亲手试试', tryH2: '拖一拖,看体积缩小。',
         tryP: '体积与清晰度的平衡由你决定。下载前就能看到节省了多少。',
