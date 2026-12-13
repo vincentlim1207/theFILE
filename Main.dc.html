@@ -224,14 +224,6 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
             </sc-for>
           </div>
         </sc-if>
-        <sc-if value="{{fv.has}}" hint-placeholder-val="{{false}}">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px">
-            <span style="font-size:10px;font-weight:700;color:var(--sub,#6B5F54)">{{fv.title}}</span>
-            <sc-for list="{{fv.items}}" as="f" hint-placeholder-count="2">
-              <a href="{{f.href}}" style="display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font-size:11px;font-weight:600;text-decoration:none"><svg width="13" height="13" viewBox="0 0 24 24" stroke="var(--brand-b,#B07F5C)" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="fill:var(--brand-b,#B07F5C)"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>{{f.name}}</a>
-            </sc-for>
-          </div>
-        </sc-if>
       </div>
   </div>
 </section>
@@ -284,7 +276,6 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
   <h2 style="margin:16px 0 0;max-width:720px;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:clamp(22px,3.1vw,36px);line-height:1.15;letter-spacing:{{ls}}">{{t.toolsH2}}</h2>
   <div class="tg">
     <div class="lift" style="flex:1 1 340px;display:flex;flex-direction:column;padding:0;position:relative">
-      <button class="dk-s" onClick="{{fv.k1.toggle}}" aria-pressed="{{fv.k1.on}}" aria-label="{{fv.k1.label}}" title="{{fv.k1.label}}" style="position:absolute;top:10px;right:10px;z-index:2;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--line,#E4DED3);border-radius:50%;background:color-mix(in srgb,var(--card,#FFFFFF) 90%,transparent);color:{{fv.k1.fg}};cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="fill:{{fv.k1.fill}}"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>
       <div class="fx-stage" aria-hidden="true">
         <div class="fx-glow"></div>
         <div class="fx-ph fx-gather" style="--x:-108px;--y:-52px;--r:-10deg;--c:#D9A066;--h:#6B4226"></div>
@@ -300,7 +291,6 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
       <p style="margin:8px 4px 4px;font-size:10px;line-height:1.7;color:var(--sub,#6B5F54)">{{t.tool1}}</p>
     </div>
     <div class="lift" style="flex:1 1 340px;display:flex;flex-direction:column;padding:0;position:relative">
-      <button class="dk-s" onClick="{{fv.k2.toggle}}" aria-pressed="{{fv.k2.on}}" aria-label="{{fv.k2.label}}" title="{{fv.k2.label}}" style="position:absolute;top:10px;right:10px;z-index:2;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--line,#E4DED3);border-radius:50%;background:color-mix(in srgb,var(--card,#FFFFFF) 90%,transparent);color:{{fv.k2.fg}};cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="fill:{{fv.k2.fill}}"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>
       <div class="fx-stage" aria-hidden="true">
         <div class="fx-glow"></div>
         <div class="fx-sheet fx-out">
@@ -315,7 +305,6 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
       <p style="margin:8px 4px 4px;font-size:10px;line-height:1.7;color:var(--sub,#6B5F54)">{{t.tool2}}</p>
     </div>
     <div class="lift" style="flex:1 1 340px;display:flex;flex-direction:column;padding:0;position:relative">
-      <button class="dk-s" onClick="{{fv.k3.toggle}}" aria-pressed="{{fv.k3.on}}" aria-label="{{fv.k3.label}}" title="{{fv.k3.label}}" style="position:absolute;top:10px;right:10px;z-index:2;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--line,#E4DED3);border-radius:50%;background:color-mix(in srgb,var(--card,#FFFFFF) 90%,transparent);color:{{fv.k3.fg}};cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="fill:{{fv.k3.fill}}"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>
       <div class="fx-stage" aria-hidden="true">
         <div class="fx-glow"></div>
         <div class="fx-doc fx-gather" style="--x:-108px;--y:-8px;--r:-8deg"></div>
@@ -331,7 +320,6 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
       <p style="margin:8px 4px 4px;font-size:10px;line-height:1.7;color:var(--sub,#6B5F54)">{{t.tool3}}</p>
     </div>
     <div class="lift" style="flex:1 1 340px;display:flex;flex-direction:column;padding:0;position:relative">
-      <button class="dk-s" onClick="{{fv.k4.toggle}}" aria-pressed="{{fv.k4.on}}" aria-label="{{fv.k4.label}}" title="{{fv.k4.label}}" style="position:absolute;top:10px;right:10px;z-index:2;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--line,#E4DED3);border-radius:50%;background:color-mix(in srgb,var(--card,#FFFFFF) 90%,transparent);color:{{fv.k4.fg}};cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="fill:{{fv.k4.fill}}"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>
       <div class="fx-stage" aria-hidden="true">
         <div class="fx-glow"></div>
         <div class="fx-shrink" style="position:absolute;left:50%;top:50%;width:110px;height:136px;margin:-74px 0 0 -55px;border-radius:10px;background:var(--card,#FFFFFF);box-shadow:0 12px 28px rgba(0,0,0,0.45)">
@@ -348,7 +336,6 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
       <p style="margin:8px 4px 4px;font-size:10px;line-height:1.7;color:var(--sub,#6B5F54)">{{t.tool4}}</p>
     </div>
     <div class="lift" style="flex:1 1 340px;display:flex;flex-direction:column;padding:0;position:relative">
-      <button class="dk-s" onClick="{{fv.k5.toggle}}" aria-pressed="{{fv.k5.on}}" aria-label="{{fv.k5.label}}" title="{{fv.k5.label}}" style="position:absolute;top:10px;right:10px;z-index:2;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--line,#E4DED3);border-radius:50%;background:color-mix(in srgb,var(--card,#FFFFFF) 90%,transparent);color:{{fv.k5.fg}};cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="fill:{{fv.k5.fill}}"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>
       <div class="fx-stage" aria-hidden="true">
         <div class="fx-glow"></div>
         <div style="position:absolute;left:50%;top:50%;width:220px;height:140px;margin:-70px 0 0 -110px;perspective:900px">
@@ -362,7 +349,6 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
       <p style="margin:8px 4px 4px;font-size:10px;line-height:1.7;color:var(--sub,#6B5F54)">{{t.tool5}}</p>
     </div>
     <div class="lift" style="flex:1 1 340px;display:flex;flex-direction:column;padding:0;position:relative">
-      <button class="dk-s" onClick="{{fv.k6.toggle}}" aria-pressed="{{fv.k6.on}}" aria-label="{{fv.k6.label}}" title="{{fv.k6.label}}" style="position:absolute;top:10px;right:10px;z-index:2;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--line,#E4DED3);border-radius:50%;background:color-mix(in srgb,var(--card,#FFFFFF) 90%,transparent);color:{{fv.k6.fg}};cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="fill:{{fv.k6.fill}}"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>
       <div class="fx-stage" aria-hidden="true">
         <div class="fx-glow"></div>
         <div style="position:absolute;left:50%;top:50%;width:170px;height:172px;margin:-86px 0 0 -85px;border-radius:10px;background:var(--card,#FFFFFF);box-shadow:0 12px 28px rgba(0,0,0,0.45);overflow:hidden">
@@ -378,7 +364,6 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
       <p style="margin:8px 4px 4px;font-size:10px;line-height:1.7;color:var(--sub,#6B5F54)">{{t.tool6}}</p>
     </div>
     <div class="lift" style="flex:1 1 340px;display:flex;flex-direction:column;padding:0;position:relative">
-      <button class="dk-s" onClick="{{fv.k7.toggle}}" aria-pressed="{{fv.k7.on}}" aria-label="{{fv.k7.label}}" title="{{fv.k7.label}}" style="position:absolute;top:10px;right:10px;z-index:2;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--line,#E4DED3);border-radius:50%;background:color-mix(in srgb,var(--card,#FFFFFF) 90%,transparent);color:{{fv.k7.fg}};cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="fill:{{fv.k7.fill}}"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>
       <div class="fx-stage" aria-hidden="true">
         <div class="fx-glow"></div>
         <div class="fx-mini fx-swL"><b>1</b></div><div class="fx-mini fx-turn" style="z-index:2"><b>2</b></div><div class="fx-mini fx-swR"><b>3</b></div><div class="fx-chip fx-chipA">↻</div><div class="fx-chip fx-chipB">⇄</div>
@@ -387,7 +372,6 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
       <p style="margin:8px 4px 4px;font-size:10px;line-height:1.7;color:var(--sub,#6B5F54)">{{t.tool7}}</p>
     </div>
     <div class="lift" style="flex:1 1 340px;display:flex;flex-direction:column;padding:0;position:relative">
-      <button class="dk-s" onClick="{{fv.k8.toggle}}" aria-pressed="{{fv.k8.on}}" aria-label="{{fv.k8.label}}" title="{{fv.k8.label}}" style="position:absolute;top:10px;right:10px;z-index:2;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--line,#E4DED3);border-radius:50%;background:color-mix(in srgb,var(--card,#FFFFFF) 90%,transparent);color:{{fv.k8.fg}};cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="fill:{{fv.k8.fill}}"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>
       <div class="fx-stage" aria-hidden="true">
         <div class="fx-glow"></div>
         <div class="fx-photo"></div><div class="fx-frame"></div><div class="fx-chip fx-chipC">1:1</div>
