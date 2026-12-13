@@ -349,33 +349,6 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
   </div>
 </section>
 
-<!-- QUALITY DEMO -->
-<section style="max-width:1200px;margin:0 auto;padding:56px 24px">
-  <div style="display:flex;flex-wrap:wrap;gap:40px 64px;align-items:center;padding:48px;border:1px solid var(--line,#E4DED3);border-radius:32px;background:var(--card,#FFFFFF)">
-    <div style="flex:1 1 360px;min-width:0">
-      <div style="font-size:9px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--olive-t,#5A6B47)">{{t.tryEyebrow}}</div>
-      <h2 style="margin:16px 0 0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:clamp(21px,2.8vw,31px);line-height:1.15;letter-spacing:{{ls}}">{{t.tryH2}}</h2>
-      <p style="margin:20px 0 0;font-size:12px;line-height:1.7;color:var(--sub,#6B5F54)">{{t.tryP}}</p>
-    </div>
-    <div style="flex:1 1 400px;min-width:0;padding:28px;border:1px solid var(--line,#E4DED3);border-radius:24px;background:var(--card,#FFFFFF)">
-      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
-        <label for="q" style="font-weight:600;font-size:11px">{{t.quality}}</label>
-        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:20px;color:var(--brand-t,#4B372D)">{{q}}%</div>
-      </div>
-      <input id="q" type="range" min="30" max="100" step="1" value="{{q}}" onChange="{{onQ}}" style="width:100%;height:44px;margin:12px 0 0">
-      <div style="margin-top:20px;font-size:9px;color:var(--sub,#6B5F54)">{{t.sample}}</div>
-      <div style="margin-top:8px;height:16px;border-radius:999px;background:var(--line,#E4DED3);overflow:hidden">
-        <div style="height:100%;width:{{barW}}%;border-radius:999px;background:linear-gradient(90deg,#5A6B47,#8A9A76);transition:width .25s"></div>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:16px 32px;margin-top:24px">
-        <div><div style="font-size:9px;color:var(--sub,#6B5F54)">{{t.outSize}}</div><div style="margin-top:2px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:21px">{{sizeNow}} MB</div></div>
-        <div><div style="font-size:9px;color:var(--sub,#6B5F54)">{{t.youSave}}</div><div style="margin-top:2px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:21px;color:var(--brand-t,#4B372D)">{{saved}} MB · {{pct}}%</div></div>
-      </div>
-      <div style="margin-top:16px;font-size:8px;color:var(--sub,#6B5F54)">{{t.estNote}}</div>
-    </div>
-  </div>
-</section>
-
 <!-- BENEFITS -->
 <section style="max-width:1200px;margin:0 auto;padding:56px 24px">
   <div style="font-size:9px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--olive-t,#5A6B47)">{{t.whyEyebrow}}</div>
