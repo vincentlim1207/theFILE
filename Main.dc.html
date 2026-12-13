@@ -207,19 +207,7 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
   </div>
   <div style="max-width:1200px;margin:0 auto;padding:0 24px 56px">
       <div style="max-width:100%">
-        <div style="position:relative">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sub,#6B5F54)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;left:18px;top:50%;transform:translateY(-50%);pointer-events:none"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          <input id="pw-search" type="search" value="{{sh.q}}" onInput="{{sh.onInput}}" onKeyDown="{{sh.onKey}}" placeholder="{{t.searchPh}}" aria-label="{{t.searchLabel}}" autocomplete="off" style="width:100%;min-height:54px;padding:0 48px 0 46px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font:500 16px 'Inter','Noto Sans SC',sans-serif;box-sizing:border-box">
-          <sc-if value="{{sh.hasQ}}" hint-placeholder-val="{{false}}">
-            <button class="dk-s" onClick="{{sh.clear}}" aria-label="{{t.searchClear}}" title="{{t.searchClear}}" style="position:absolute;right:9px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--sub,#6B5F54);cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-          </sc-if>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
-          <button class="dk-s" aria-pressed="{{sh.pdfOn}}" onClick="{{sh.setPdf}}" style="min-height:36px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;font-size:11px;font-weight:600;cursor:pointer;background:{{sh.pdfBg}};color:{{sh.pdfFg}}">{{t.chipPdf}}</button>
-          <button class="dk-s" aria-pressed="{{sh.imgOn}}" onClick="{{sh.setImg}}" style="min-height:36px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;font-size:11px;font-weight:600;cursor:pointer;background:{{sh.imgBg}};color:{{sh.imgFg}}">{{t.chipImg}}</button>
-          <button class="dk-s" aria-pressed="{{sh.cmpOn}}" onClick="{{sh.setCmp}}" style="min-height:36px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;font-size:11px;font-weight:600;cursor:pointer;background:{{sh.cmpBg}};color:{{sh.cmpFg}}">{{t.chipCmp}}</button>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px">
+        <div id="pw-drop-anchor" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;scroll-margin-top:120px">
           <button class="dk-s" onClick="{{dr.choose}}" style="display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid var(--brand-b,#4B372D);border-radius:999px;background:transparent;color:var(--brand-t,#4B372D);font-size:11px;font-weight:700;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>{{t.dropPick}}</button>
           <span style="font-size:10px;color:var(--sub,#6B5F54)">{{t.dropHint}}</span>
           <input id="pw-hfile" type="file" multiple accept="image/*,.heic,.heif,application/pdf,.pdf" onChange="{{dr.onPick}}" style="display:none" aria-label="{{t.dropPick}}">
@@ -246,19 +234,6 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
             <span style="font-size:10px;font-weight:700;color:var(--sub,#6B5F54)">{{fv.title}}</span>
             <sc-for list="{{fv.items}}" as="f" hint-placeholder-count="2">
               <a href="{{f.href}}" style="display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font-size:11px;font-weight:600;text-decoration:none"><svg width="13" height="13" viewBox="0 0 24 24" stroke="var(--brand-b,#B07F5C)" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="fill:var(--brand-b,#B07F5C)"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>{{f.name}}</a>
-            </sc-for>
-          </div>
-        </sc-if>
-        <sc-if value="{{sh.hasQ}}" hint-placeholder-val="{{false}}">
-          <div style="margin-top:12px;border:1px solid var(--line,#E4DED3);border-radius:20px;background:var(--card,#FFFFFF);overflow:hidden">
-            <sc-if value="{{sh.empty}}" hint-placeholder-val="{{false}}">
-              <div role="status" style="padding:16px 18px;font-size:12px;color:var(--sub,#6B5F54)">{{sh.emptyMsg}}</div>
-            </sc-if>
-            <sc-for list="{{sh.results}}" as="r" hint-placeholder-count="3">
-              <a href="{{r.href}}" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 18px;border-top:1px solid var(--line,#E4DED3);color:var(--ink,#1D1B18);text-decoration:none">
-                <span style="flex:1;min-width:0"><span style="display:block;font-size:13px;font-weight:700">{{r.name}}</span><span style="display:block;margin-top:2px;font-size:10px;color:var(--sub,#6B5F54);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.desc}}</span></span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand-t,#4B372D)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-              </a>
             </sc-for>
           </div>
         </sc-if>
@@ -568,7 +543,7 @@ class Component extends DCLogic {
     const imgs = arr.filter(isImg), pdfs = arr.filter((f) => !isImg(f) && isPdf(f)), others = arr.filter((f) => !isImg(f) && !isPdf(f));
     this._dropFiles = imgs.concat(pdfs);
     this.setState({ dd: arr.length ? { imgs: imgs.length, pdfs: pdfs.length, others: others.slice(0, 3).map((f) => f.name), nOther: others.length } : null, derr: false, sq: '' });
-    try { const el = document.getElementById('pw-search'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    try { const el = document.getElementById('pw-drop-anchor'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
   }
   async handOff(tool) {
     const files = this._dropFiles || [];
