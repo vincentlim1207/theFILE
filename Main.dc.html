@@ -207,13 +207,8 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
   </div>
   <div style="max-width:1200px;margin:0 auto;padding:0 24px 56px">
       <div style="max-width:100%">
-        <div id="pw-drop-anchor" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;scroll-margin-top:120px">
-          <button class="dk-s" onClick="{{dr.choose}}" style="display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid var(--brand-b,#4B372D);border-radius:999px;background:transparent;color:var(--brand-t,#4B372D);font-size:11px;font-weight:700;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>{{t.dropPick}}</button>
-          <span style="font-size:10px;color:var(--sub,#6B5F54)">{{t.dropHint}}</span>
-          <input id="pw-hfile" type="file" multiple accept="image/*,.heic,.heif,application/pdf,.pdf" onChange="{{dr.onPick}}" style="display:none" aria-label="{{t.dropPick}}">
-        </div>
         <sc-if value="{{dr.has}}" hint-placeholder-val="{{false}}">
-          <div role="region" aria-live="polite" style="margin-top:14px;border:1px solid var(--brand-b,#4B372D);border-radius:20px;background:var(--card,#FFFFFF);overflow:hidden">
+          <div id="pw-drop-anchor" role="region" aria-live="polite" style="scroll-margin-top:120px;margin-top:14px;border:1px solid var(--brand-b,#4B372D);border-radius:20px;background:var(--card,#FFFFFF);overflow:hidden">
             <div style="display:flex;align-items:center;gap:10px;padding:14px 18px">
               <div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:700;color:var(--ink,#1D1B18)">{{dr.sum}}</div><div style="margin-top:2px;font-size:10px;color:var(--sub,#6B5F54)">{{t.dropRecH}}</div></div>
               <button class="dk-s" onClick="{{dr.close}}" aria-label="{{t.dropClose}}" title="{{t.dropClose}}" style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--sub,#6B5F54);cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
