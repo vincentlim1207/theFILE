@@ -1401,7 +1401,7 @@ class Component extends DCLogic {
       try {
         const dl = await window.claude.use('downloads');
         if (!dl) throw new Error('na');
-        await dl.save({ filename: 'pixelway.pdf', data: this._pdf.slice(0) });
+        await dl.save({ filename: 'thefile.pdf', data: this._pdf.slice(0) });
       } catch (e) {
         if (!e || e.code !== 'declined') this.setState({ err: t.saveFail });
       }
