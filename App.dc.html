@@ -754,6 +754,21 @@ class Component extends DCLogic {
       const m = /[?&#]book=([A-Za-z0-9]+)/.exec((window.location.search || '') + '&' + (window.location.hash || ''));
       if (m) this.openBook(m[1]);
     } catch (e) {}
+    try {
+      const tm = /[?&#]tool=([a-z]+)/.exec((window.location.search || '') + '&' + (window.location.hash || ''));
+      const MAP = { convert: 'img', edit: 'pdfe', compress: 'pdfe', merge: 'merge', pages: 'pgs', imgt: 'imgt', flip: 'flip' };
+      if (tm && MAP[tm[1]]) {
+        this.setState({ tool: tm[1], cat: MAP[tm[1]] });
+        if (/[?&#]drop=1/.test((window.location.search || '') + '&' + (window.location.hash || ''))) {
+          const tool = tm[1];
+          const idbOpen = () => new Promise((res, rej) => { const r = window.indexedDB.open('thefile-drop', 1); r.onupgradeneeded = () => { r.result.createObjectStore('f'); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+          idbOpen().then((db) => {
+            const tx = db.transaction('f', 'readwrite'); const st = tx.objectStore('f'); const rq = st.get('drop');
+            rq.onsuccess = () => { const files = rq.result; try { st.delete('drop'); } catch (x) {} if (files && files.length) setTimeout(() => { try { this._ingest && this._ingest(tool, files); } catch (x) {} }, 450); };
+          }).catch(() => {});
+        }
+      }
+    } catch (e) {}
   }
   async openBook(code) {
     try {
@@ -2008,6 +2023,14 @@ class Component extends DCLogic {
       saved: kr ? t.kzSaved(Math.round((1 - kr.after / kr.before) * 100)) : '',
       same: !!(kr && kr.after >= kr.before),
       dl: () => { const bn = s.kf ? s.kf.name.replace(/\.[^.]+$/, '') : 'file'; if (this._kimg) saveBlob(bn + '-compressed.' + (this._kext || 'jpg'), this._kimg); else if (this._kpdf) saveBlob(bn + '-compressed.pdf', new Blob([this._kpdf], { type: 'application/pdf' })); }
+    };
+    this._ingest = (tool, files) => {
+      const list = Array.from(files || []);
+      if (tool === 'convert' || tool === 'flip' || tool === 'edit') convert(list);
+      else if (tool === 'merge') addMerge(list);
+      else if (tool === 'pages') addPages(list);
+      else if (tool === 'imgt') addImgs(list);
+      else if (tool === 'compress') onCmpPick({ target: { files: list.slice(0, 1) } });
     };
     return {
       pg, isPagesTool: isPgs, itl, isImgTool: isImg,
