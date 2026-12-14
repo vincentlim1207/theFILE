@@ -181,6 +181,14 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
           </a>
         </div>
       </div>
+      <sc-if value="{{fv.has}}" hint-placeholder-val="{{false}}">
+        <div role="group" aria-label="{{fv.title}}" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px">
+          <span style="font-size:10px;font-weight:700;color:var(--sub,#6B5F54)">{{fv.title}}</span>
+          <sc-for list="{{fv.items}}" as="f" hint-placeholder-count="2">
+            <a href="{{f.href}}" style="display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font-size:11px;font-weight:600;text-decoration:none"><svg width="13" height="13" viewBox="0 0 24 24" stroke="var(--brand-b,#B07F5C)" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="fill:var(--brand-b,#B07F5C)"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>{{f.name}}</a>
+          </sc-for>
+        </div>
+      </sc-if>
     </div>
 
     <!-- stage -->
@@ -505,7 +513,7 @@ class Component extends DCLogic {
   componentDidMount() {
     try { this._ak = (e) => { if (e.key === 'Escape' && this.state.authOpen) this.setState({ authOpen: false }); }; window.addEventListener('keydown', this._ak); } catch (e) {}
     try { const v = window.localStorage.getItem('pw-lang'); if (v === 'zh' || v === 'en') this.setState({ lang: v }); } catch (e) {}
-    try { const f = JSON.parse(window.localStorage.getItem('pw-fav') || '[]'); if (Array.isArray(f)) this.setState({ fav: f.filter((k) => /^c[1-8]$/.test(k)) }); } catch (e) {}
+    try { const f = JSON.parse(window.localStorage.getItem('pw-fav2') || '[]'); if (Array.isArray(f)) this.setState({ fav: f.filter((k) => /^(convert|edit|compress|merge|pages|imgt|flip)$/.test(k)) }); } catch (e) {}
     try {
       const hasFiles = (e) => { try { return !!(e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') !== -1); } catch (x) { return false; } };
       this._de = (e) => { if (!hasFiles(e)) return; e.preventDefault(); if (!this.state.dz) this.setState({ dz: true }); };
@@ -773,10 +781,9 @@ class Component extends DCLogic {
     const HREF = ['convert', 'convert', 'merge', 'compress', 'flip', 'edit', 'pages', 'imgt'];
     const DESC = [t.tool1, t.tool2, t.tool3, t.tool4, t.tool5, t.tool6, t.tool7, t.tool8];
     shv.results = hit.map((h, i) => h ? { name: TT[i], desc: DESC[i] || '', href: 'App.dc.html?tool=' + HREF[i] } : null).filter(Boolean);
-    const favs = Array.isArray(s.fav) ? s.fav : [];
-    const toggleFav = (k) => () => { const cur = Array.isArray(this.state.fav) ? this.state.fav : []; const nx = cur.indexOf(k) !== -1 ? cur.filter((x) => x !== k) : cur.concat([k]); try { window.localStorage.setItem('pw-fav', JSON.stringify(nx)); } catch (e) {} this.setState({ fav: nx }); };
-    const fvv = { has: favs.length > 0, title: t.favTitle, items: favs.map((k) => { const i = Number(k.slice(1)) - 1; return { name: TT[i], href: 'App.dc.html?tool=' + HREF[i] }; }) };
-    for (let i = 0; i < 8; i++) { const k = 'c' + (i + 1); const on = favs.indexOf(k) !== -1; fvv['k' + (i + 1)] = { toggle: toggleFav(k), on, label: (on ? t.favRemove : t.favAdd) + ': ' + TT[i], fill: on ? 'var(--brand-b,#B07F5C)' : 'none', fg: on ? 'var(--brand-b,#B07F5C)' : 'var(--sub,#6B5F54)' }; }
+    const FN = { convert: ['Convert', '文件转换'], edit: ['Edit PDF', '编辑 PDF'], compress: ['Compress files', '压缩文件'], merge: ['Merge PDF', '合并 PDF'], pages: ['Organise pages', '页面整理'], imgt: ['Image tools', '图片工具'], flip: ['Flipbook', '翻页书'] };
+    const favs = (Array.isArray(s.fav) ? s.fav : []).filter((k) => FN[k]);
+    const fvv = { has: favs.length > 0, title: t.favTitle, items: favs.map((k) => ({ name: FN[k][zh ? 1 : 0], href: 'App.dc.html?tool=' + k })) };
     const dd = s.dd || null;
     let recs = [];
     if (dd) {
