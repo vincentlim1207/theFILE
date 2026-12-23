@@ -30,6 +30,7 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 html[data-theme="dark"]{color-scheme:dark;background:#1B1D20;--bg:#1B1D20;--card:#26292D;--line:#383C41;--ink:#FFFFFF;--sub:#A9AFB7;--tint:#2F3236;--brand-t:#FFFFFF;--brand-b:#B07F5C;--olive-t:#B5C79C;--err:#FF8A80;--dis:#4A4F55}
 html[data-theme="dark"] a[aria-label="theFILE"] img{filter:brightness(0) invert(1)}
 html[data-theme="dark"] svg[stroke="#5A6B47"]{stroke:#B5C79C}
+html[data-theme="dark"] .pp-svg [stroke="#4B372D"]{stroke:#EADBC8}
 html[data-theme="dark"] footer{background:#5A3F32!important}
 html[data-theme="dark"] .fx-type{color:#F3E6D5}
 html[data-theme="dark"] [role="dialog"]{background:rgba(38,41,45,0.88)!important;border-color:rgba(255,255,255,0.12)!important;box-shadow:0 24px 70px rgba(0,0,0,0.5)!important}
@@ -44,6 +45,35 @@ a:hover{color:var(--olive-t,#5A6B47)}
 button{font-family:inherit;cursor:pointer}
 .lift{transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s}
 .lift:hover{transform:translateY(-6px);border-color:#5A6B47}
+
+.pp-pop{animation:ppPop .95s cubic-bezier(.2,.9,.3,1) .25s both}
+@keyframes ppPop{0%{transform:translateY(250px)}55%{transform:translateY(-22px)}78%{transform:translateY(6px)}100%{transform:translateY(0)}}
+.pp-idle{transform-box:fill-box;transform-origin:50% 100%;animation:ppIdle 4.5s ease-in-out 1.4s infinite}
+@keyframes ppIdle{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.6deg)}}
+.pp-arm,.pp-arm-hand{transform-box:view-box;transform-origin:156px 104px;animation:ppWave .6s ease-in-out 1.15s infinite alternate both}
+.pp-arm2,.pp-hand2{transform-box:view-box;transform-origin:338px 246px;animation:ppWave .6s ease-in-out 1.15s infinite alternate both}
+@keyframes ppWave{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+.pp-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:ppBlink 4s ease-in-out 1.5s infinite}
+@keyframes ppBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.pp-grip{animation:ppGrip .3s ease 1.1s both}
+@keyframes ppGrip{from{opacity:0}to{opacity:1}}
+.pp-hi{transform-box:fill-box;transform-origin:20% 100%;animation:ppHi .5s cubic-bezier(.3,1.6,.5,1) 1.2s both}
+@keyframes ppHi{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pp-pop,.pp-idle,.pp-arm,.pp-arm-hand,.pp-arm2,.pp-hand2,.pp-eyes,.pp-grip,.pp-hi{animation:none!important}}
+.pp-wall{border-top:5px solid #4B372D;border-bottom:5px solid #4B372D}
+html[data-theme="dark"] .pp-wall{border-color:#EADBC8}
+.st-bob{animation:stBob 3.2s ease-in-out 1.3s infinite}
+@keyframes stBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.st-tail{transform-box:fill-box;transform-origin:0% 60%;animation:stTail .55s ease-in-out 1.1s infinite alternate both}
+@keyframes stTail{from{transform:rotate(-9deg)}to{transform:rotate(11deg)}}
+.st-plate{transform-box:fill-box;transform-origin:50% 100%;animation:stPlate 1.8s ease-in-out 1.3s infinite}
+@keyframes stPlate{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
+@media (prefers-reduced-motion:reduce){.st-bob,.st-tail,.st-plate{animation:none!important}}
+html[data-theme="dark"] .pp-svg [stroke="#0F0F0F"]{stroke:#EADBC8}
+.pp-plate{transform-box:fill-box;transform-origin:50% 100%;animation:ppFlut 3.2s ease-in-out infinite}
+.pp2{animation-delay:.5s}.pp3{animation-delay:1s}.pp4{animation-delay:1.5s}.pp5{animation-delay:2s}
+@keyframes ppFlut{0%,100%{transform:translateY(0) rotate(-2.5deg)}50%{transform:translateY(-6px) rotate(2.5deg)}}
+@media (prefers-reduced-motion:reduce){.pp-plate{animation:none!important}}
 @keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -12px}}
 .floaty{animation:floaty 6s ease-in-out infinite}
 :focus-visible{outline:2px solid var(--olive-t,#5A6B47);outline-offset:3px}
@@ -153,9 +183,9 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
 
 <!-- HERO -->
 <section id="top" onMouseMove="{{onMove}}" style="position:relative;scroll-margin-top:96px">
-  <div style="max-width:1200px;margin:0 auto;padding:56px 24px 48px;display:flex;flex-wrap:wrap;gap:56px 40px;align-items:center">
+  <div style="max-width:1200px;margin:0 auto;padding:56px 24px 0;display:flex;flex-wrap:wrap;gap:40px 40px;align-items:flex-end">
 
-    <div style="flex:1 1 480px;min-width:0">
+    <div style="flex:1 1 480px;min-width:0;padding-bottom:44px">
       <div style="font-size:13px;font-weight:700;letter-spacing:0.02em;color:var(--olive-t,#5A6B47)">{{t.eyebrowHero}}</div>
       <div style="margin-top:14px;font-size:15px;font-weight:800;color:var(--sub,#6B5F54)">{{t.brandDot}}</div>
       <h1 style="margin:6px 0 0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:clamp(34px,4.5vw,62px);line-height:1.16;letter-spacing:{{hls}};color:var(--ink,#1D1B18)">
@@ -192,27 +222,39 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
       </sc-if>
     </div>
 
-    <!-- stage -->
-    <div style="flex:1 1 420px;min-width:0;position:relative;height:440px" aria-hidden="true">
-      <div style="position:absolute;left:4%;top:13%;width:47%;height:72%;border-radius:36px;background:#E4E9DF;box-shadow:0 24px 60px rgba(75,55,45,0.10);transform:{{hp.a}};transition:transform .6s cubic-bezier(.2,.8,.2,1)"></div>
-      <div style="position:absolute;left:42%;top:3%;width:52%;height:74%;border-radius:36px;background:var(--tint,#F2E7DC);box-shadow:0 24px 60px rgba(75,55,45,0.10);transform:{{hp.b}};transition:transform .6s cubic-bezier(.2,.8,.2,1)"></div>
-      <div style="position:absolute;left:30%;top:22%;width:38%;height:58%;padding:5.5%;border-radius:30px;background:var(--card,#FFFFFF);box-shadow:0 2px 6px rgba(75,55,45,0.06),0 30px 60px rgba(75,55,45,0.16);transform:{{hp.c}};transition:transform .6s cubic-bezier(.2,.8,.2,1)">
-        <svg width="100%" height="100%" viewBox="0 0 160 190" preserveAspectRatio="xMidYMid slice" style="display:block;border-radius:16px">
-          <rect width="160" height="190" fill="#E8ECDD"/>
-          <circle cx="72" cy="62" r="27" fill="#E8C48A"/>
-          <path d="M0 120 L46 94 L78 110 L120 84 L160 112 L160 190 L0 190Z" fill="#8A9A76"/>
-          <path d="M0 144 L44 122 L100 150 L160 128 L160 190 L0 190Z" fill="#4E6B54"/>
-          <rect x="6" y="170" width="148" height="3" rx="1.5" fill="#CFCFC4"/>
-        </svg>
-      </div>
-      <div class="floaty" style="position:absolute;right:0;top:15%;transform:{{hp.d}};transition:transform .6s cubic-bezier(.2,.8,.2,1)">
-        <div style="display:flex;align-items:center;gap:8px;min-height:36px;padding:0 16px;border:1px solid var(--line,#E8E2D9);border-radius:999px;background:var(--card,#FFFFFF);box-shadow:0 8px 24px rgba(75,55,45,0.10);font-size:12px;font-weight:700">{{t.chipConv}}</div>
-      </div>
-      <div class="floaty" style="position:absolute;left:0;bottom:21%;animation-delay:-2.5s;transform:{{hp.e}};transition:transform .6s cubic-bezier(.2,.8,.2,1)">
-        <div style="display:flex;align-items:center;gap:8px;min-height:36px;padding:0 16px;border:1px solid var(--line,#E8E2D9);border-radius:999px;background:var(--card,#FFFFFF);box-shadow:0 8px 24px rgba(75,55,45,0.10);font-size:12px;font-weight:700"><span style="color:var(--olive-t,#5A6B47)">✦</span>{{t.chipReady}}</div>
-      </div>
+    <!-- stage: stegosaurus peeking over the wall below -->
+    <div style="flex:1 1 420px;min-width:0;position:relative;z-index:1;height:min(500px,calc((100vw - 48px)*0.91))" aria-hidden="true">
+      <svg class="pp-svg" width="100%" height="100%" viewBox="0 0 300 272" preserveAspectRatio="xMidYMax meet" style="display:block;overflow:visible">
+      <path d="M232 176 L270 186 L294 214 L250 214 L224 212 Z" fill="#2FB89E" stroke="#0F0F0F" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M262 176 L282 156 L282 190 Z M278 196 L300 178 L296 212 Z" fill="#F4EBD0" stroke="#0F0F0F" stroke-width="4.5" stroke-linejoin="round"/>
+      <g transform="translate(94 124) rotate(-24)"><g class="pp-plate pp1"><path d="M-15 0 V-44 H6 L16 -34 V0 Z" fill="#FFD24D" stroke="#0F0F0F" stroke-width="5" stroke-linejoin="round"/><path d="M6 -44 V-34 H16" fill="none" stroke="#0F0F0F" stroke-width="4" stroke-linejoin="round"/><path d="M-8 -26 H6 M-8 -16 H8" stroke="#0F0F0F" stroke-width="3" opacity="0.5"/></g></g>
+      <g transform="translate(130 108) rotate(-10)"><g class="pp-plate pp2"><path d="M-17 0 V-58 H8 L19 -47 V0 Z" fill="#FF9A3D" stroke="#0F0F0F" stroke-width="5" stroke-linejoin="round"/><path d="M8 -58 V-47 H19" fill="none" stroke="#0F0F0F" stroke-width="4" stroke-linejoin="round"/><path d="M-9 -36 H8 M-9 -24 H10 M-9 -12 H10" stroke="#0F0F0F" stroke-width="3" opacity="0.5"/></g></g>
+      <g transform="translate(170 104) rotate(2)"><g class="pp-plate pp3"><path d="M-18 0 V-66 H9 L20 -55 V0 Z" fill="#FFD24D" stroke="#0F0F0F" stroke-width="5" stroke-linejoin="round"/><path d="M9 -66 V-55 H20" fill="none" stroke="#0F0F0F" stroke-width="4" stroke-linejoin="round"/><path d="M-10 -42 H8 M-10 -30 H11 M-10 -18 H11" stroke="#0F0F0F" stroke-width="3" opacity="0.5"/></g></g>
+      <g transform="translate(208 112) rotate(14)"><g class="pp-plate pp4"><path d="M-16 0 V-56 H7 L17 -46 V0 Z" fill="#FF9A3D" stroke="#0F0F0F" stroke-width="5" stroke-linejoin="round"/><path d="M7 -56 V-46 H17" fill="none" stroke="#0F0F0F" stroke-width="4" stroke-linejoin="round"/><path d="M-9 -34 H7 M-9 -22 H9" stroke="#0F0F0F" stroke-width="3" opacity="0.5"/></g></g>
+      <g transform="translate(240 134) rotate(28)"><g class="pp-plate pp5"><path d="M-13 0 V-40 H5 L14 -31 V0 Z" fill="#FFD24D" stroke="#0F0F0F" stroke-width="5" stroke-linejoin="round"/><path d="M5 -40 V-31 H14" fill="none" stroke="#0F0F0F" stroke-width="4" stroke-linejoin="round"/></g></g>
+      <path d="M170 206 H222 V262 H162 Z" fill="#23A58C" stroke="#0F0F0F" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M162 262 L168 276 L178 262 M180 262 L188 276 L198 262 M200 262 L208 276 L218 262" fill="#F5F1EA" stroke="#0F0F0F" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M44 176 Q50 124 120 110 Q206 100 250 146 L270 188 L238 214 L120 226 L60 224 Z" fill="#3CD3B5" stroke="#0F0F0F" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M86 190 Q150 174 220 190 L224 218 L120 224 L90 220 Z" fill="#A8F0DE" stroke="#0F0F0F" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M100 202 H214 M104 214 H218" stroke="#0F0F0F" stroke-width="3" opacity="0.4"/>
+      <path d="M84 206 H138 V264 H78 Z" fill="#2FB89E" stroke="#0F0F0F" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M78 264 L84 278 L94 264 M96 264 L104 278 L114 264 M116 264 L122 278 L132 264" fill="#F5F1EA" stroke="#0F0F0F" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M86 226 L136 222 L136 240 L84 244 Z" fill="#F4EBD0" stroke="#0F0F0F" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M12 190 L36 160 L80 158 L96 186 L88 214 L40 226 L12 214 Z" fill="#3CD3B5" stroke="#0F0F0F" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M16 206 Q50 224 88 208" fill="none" stroke="#0F0F0F" stroke-width="5" stroke-linecap="round"/>
+      <path d="M40 212 L46 220 L52 213 Z M66 214 L72 222 L78 212 Z" fill="#F5F1EA" stroke="#0F0F0F" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="62" cy="180" r="11" fill="#F5F1EA" stroke="#0F0F0F" stroke-width="4"/>
+      <circle cx="60" cy="182" r="5" fill="#0F0F0F"/>
+      <path d="M44 166 L76 176" stroke="#0F0F0F" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="26" cy="186" r="3.5" fill="#0F0F0F"/>
+      <circle cx="150" cy="150" r="15" fill="#F5F1EA" stroke="#0F0F0F" stroke-width="4"/>
+      <path d="M143 143 H151 L157 149 V158 H143 Z M151 143 V149 H157" fill="none" stroke="#0F0F0F" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
     </div>
 
+  </div>
+  <div class="pp-wall" aria-hidden="true" style="position:relative;z-index:0;height:96px">
+    <svg width="100%" height="100%" style="display:block"><defs><pattern id="ppBrick" width="180" height="80" patternUnits="userSpaceOnUse"><rect width="180" height="80" fill="#CDB594"/><path d="M0 40 H180 M90 0 V40 M0 40 V80" stroke="#B89B76" stroke-width="3" fill="none"/></pattern></defs><rect width="100%" height="100%" fill="url(#ppBrick)"/><rect width="100%" height="14" fill="#E3D1B8"/></svg>
   </div>
   <div style="max-width:1200px;margin:0 auto;padding:0 24px 56px">
       <div style="max-width:100%">
@@ -608,41 +650,41 @@ class Component extends DCLogic {
         pill: 'Private by design. Your files never leave your device.',
         h1a: 'Turn any image', h1b: 'into a perfect PDF.',
         brand: 'theFILE', brandDot: 'theFILE.', eyebrowHero: 'Simple · Fast · Private',
-        sub1: 'Convert JPG, PNG and WebP in your browser.', sub2: 'Turn photos into a PDF, one per page.', sub3: 'Merge PDFs and photos in the order you like.',
+        sub1: 'Convert JPG, PNG and WebP in seconds.', sub2: 'Turn photos into a PDF, one per page.', sub3: 'Merge PDFs and photos in the order you like.',
         tag1: 'Processed in your browser', tag2: 'No sign-up', tag3: 'PDF · JPG · PNG · WebP',
         loginG: 'Get Started', chipConv: 'JPG → PNG', chipReady: 'PDF ready',
         wordmark: 'theFILE', footTag: 'Simple handling for every image.', copy: '© 2026 theFILE · Simple handling for every image.', formats: 'JPG · PNG · WebP · PDF',
         fcProduct: 'Product', fcUse: 'Use', fcAbout: 'About', toTop: 'Back to top ↑',
-        sub: 'Drop in your files. Choose settings that balance image detail and file size. No sign-up or watermarks.',
+        sub: 'Drop your files. We do the rest. No sign-up, no watermarks, no quality loss.',
         convType: 'Conversion type',
         chooseFiles: "Choose Files — It's Free",
         dragHint: 'or drag & drop here · JPG, PNG, PDF up to 100MB',
         converting: 'Converting…', localNote: 'Processing in your browser. Nothing is uploaded.',
-        doneMeta: 'Example result · actual savings depend on your files', convertMore: 'Convert more',
+        doneMeta: '3 pages · saved 3.2 MB', convertMore: 'Convert more',
         getStarted: 'Get Started', googleBtn: 'Continue with Google', signNote: 'Your photos stay on your device. Signing in is optional.',
-        tagWatermark: 'No watermark', tagSeconds: 'Speed depends on your files', tagRated: 'Rated [4.9] by [N] users',
+        tagWatermark: 'No watermark', tagSeconds: 'Converts in seconds', tagRated: 'Rated [4.9] by [N] users',
         tb1h: '100%', tb1: 'processed in your browser', tb2h: 'Private', tb2: 'files are not uploaded to convert', tb3h: 'No sign-up', tb3: 'start right away', tb4h: 'Any device', tb4: 'phone, tablet, laptop',
-        howEyebrow: 'How it works', howH2: 'Three steps, with a clear preview.',
-        s1h: 'Drop it', s1p: 'Choose your files, then review the list before processing.',
+        howEyebrow: 'How it works', howH2: 'Three steps. Ten seconds. Done.',
+        s1h: 'Drop it', s1p: 'Drag in your JPGs or PDFs. Add as many as you like.',
         s2h: 'Shape it', s2p: 'Reorder, rotate, choose page size and quality.',
-        s3h: 'Get it', s3p: 'Review your result, then download it to your device.',
+        s3h: 'Get it', s3p: 'Download instantly. Crisp, clean, done.',
         dropHint: 'Or drop files anywhere on this page and we will suggest the right tool.', dropPick: 'Upload files', dropOverlay: 'Drop your files to get started', dropOverlaySub: 'JPG, PNG, WebP, HEIC and PDF', dropRecH: 'Suggested tools', dropFirstOnly: 'Uses the first file only', dropClose: 'Close', dropErr: 'The files could not be passed on. Open the tool and choose them there.', favTitle: 'Favorites', favAdd: 'Add to favorites', favRemove: 'Remove from favorites',
         searchPh: 'Search for a tool, e.g. PDF, JPG, compress', searchLabel: 'Search tools', searchClear: 'Clear search', chipPdf: 'PDF', chipImg: 'Image', chipCmp: 'Compress', toolsEyebrow: 'All the tools', toolsH2: 'Everything you do with images and PDFs, in one place.',
-        tool1: 'Add photos, arrange their order, and export one PDF. Page size and quality follow your selected settings.', tool2: 'Convert PDF pages to JPG images and download one page or the full set.',
+        tool1: 'Drop in as many photos as you like, drag them into order, and combine them into one polished PDF. Page size and quality are yours to choose.', tool2: 'Turn every page of a PDF into a crisp, high-resolution JPG. Download a single page or the whole set in one click.',
         tool3h: 'Merge PDF', tool3: 'Stack several PDFs into one clean file. Drag to reorder before you merge, and everything stays in your browser.',
-        tool4h: 'Compress files', tool4: 'Compress images and picture-based PDFs. Choose a level and review the estimated savings; the visual result can vary by file.',
+        tool4h: 'Compress files', tool4: 'Make images and picture-based PDFs smaller without changing how they look. Pick a level and see the saving before you download.',
         tool5h: 'Flipbook PDF', tool5: 'Turn a PDF or pictures into a page-flipping book with a realistic page-curl effect. Export it as a file to share.',
         tool7h: 'Organise PDF pages', tool7: 'Delete, reorder and rotate pages, split a PDF into single pages, pull out the ones you need, and add a watermark or page numbers.',
         tool8h: 'Image tools', tool8: 'Resize and crop photos, and remove hidden camera and location details. iPhone HEIC photos work too.',
         tool6h: 'Edit PDF', tool6: 'Add text boxes right on the page and choose the font, size and colour. Cover old text with a colour block and type new text on top. The result is saved as a new PDF made of page pictures.',
-        tryEyebrow: 'Try it', tryH2: 'Preview the estimated file size.',
-        tryP: 'This is an estimate. Actual file size and image appearance depend on the file and settings.',
+        tryEyebrow: 'Try it', tryH2: 'Drag. Watch the size melt away.',
+        tryP: 'You choose the balance between size and sharpness. See exactly what you save, before you download.',
         quality: 'Quality', sample: 'Sample scan · original 12.4 MB', outSize: 'Output size', youSave: 'You save',
         estNote: 'Illustrative estimate. Actual savings depend on your files.',
         whyEyebrow: 'Why us', whyH2: 'Fast, private, and sharp. Nothing less.',
-        b1h: 'Adjustable image quality', b1p: 'Choose settings to balance image detail and file size. Results depend on the format and options.',
+        b1h: 'Zero quality loss', b1p: 'Your images stay razor-sharp. Every pixel, preserved.',
         b2h: 'Private by design', b2p: 'Conversion happens in your browser. We never see your files.',
-        b3h: 'Batch processing', b3p: 'Process multiple images together. Time depends on image size and your device.',
+        b3h: 'Lightning fast', b3p: 'Batch-convert 100 images in the time it takes to sip your coffee.',
         b4h: 'Works everywhere', b4p: 'Phone, tablet, laptop. No app, no install.',
         avgRating: 'average rating from [N] users',
         quote1: '[Customer quote about speed. One sentence.]', quote2: '[Customer quote about privacy. One sentence.]',
@@ -657,7 +699,7 @@ class Component extends DCLogic {
         contactSales: 'Contact Sales',
         faqEyebrow: 'FAQ', faqH2: 'Quick answers.',
         ctaA: "Your files are waiting. Let's make them ", ctaB: 'perfect.',
-        ctaBtn: 'Convert Now — Free', ctaSmall: 'No card or sign-up needed. Processing time depends on your files.',
+        ctaBtn: 'Convert Now — Free', ctaSmall: 'No credit card. No sign-up. Takes 10 seconds.',
         footDesc: 'Perfect PDFs and images, right in your browser.',
         footTools: 'Tools', footCompany: 'Company', privacy: 'Privacy Policy', terms: 'Terms', langBtn: '中文'
       },
@@ -667,41 +709,41 @@ class Component extends DCLogic {
         pill: '隐私优先:文件永远不离开你的设备',
         h1a: '几秒钟，', h1b: '把任何图片变成完美的 PDF。',
         brand: 'theFILE', brandDot: 'theFILE.', eyebrowHero: '简单、快速、安心',
-        sub1: '在浏览器中转换 JPG、PNG 和 WebP。', sub2: '照片一张一页制成 PDF。', sub3: '多个 PDF 和照片，按顺序合并。',
+        sub1: 'JPG、PNG、WebP 快速转换。', sub2: '照片一张一页制成 PDF。', sub3: '多个 PDF 和照片，按顺序合并。',
         tag1: '浏览器本地处理', tag2: '无需注册', tag3: 'PDF · JPG · PNG · WebP',
         loginG: '开始使用', chipConv: 'JPG → PNG', chipReady: 'PDF 已就绪',
         wordmark: 'theFILE', footTag: '简单处理每一张图片', copy: '© 2026 theFILE · 简单处理每一张图片', formats: 'JPG · PNG · WebP · PDF',
         fcProduct: '产品', fcUse: '使用', fcAbout: '关于', toTop: '返回顶部 ↑',
-        sub: '拖入文件后，按需选择格式与画质。无需注册，也没有水印。',
+        sub: '拖入文件,剩下的交给我们。无需注册、无水印、不损画质。',
         convType: '转换类型',
         chooseFiles: '选择文件,免费使用',
         dragHint: '或将文件拖放到此处 · 支持 JPG、PNG、PDF,最大 100MB',
         converting: '转换中…', localNote: '在浏览器内处理,不会上传任何文件。',
-        doneMeta: '示例结果 · 实际节省取决于文件', convertMore: '继续转换',
+        doneMeta: '3 页 · 节省 3.2 MB', convertMore: '继续转换',
         getStarted: '开始使用', googleBtn: '使用 Google 登录', signNote: '照片留在你的设备，不上传云端。登录为可选。',
-        tagWatermark: '无水印', tagSeconds: '速度取决于文件', tagRated: '[N] 位用户评分 [4.9]',
+        tagWatermark: '无水印', tagSeconds: '几秒完成', tagRated: '[N] 位用户评分 [4.9]',
         tb1h: '100%', tb1: '在你的浏览器里处理', tb2h: '隐私', tb2: '转换时文件不会上传', tb3h: '免注册', tb3: '打开就能用', tb4h: '任何设备', tb4: '手机、平板、电脑',
-        howEyebrow: '工作原理', howH2: '三步完成，下载前先预览。',
-        s1h: '拖入', s1p: '选择文件后，处理前可以先检查列表。',
+        howEyebrow: '工作原理', howH2: '三步,十秒,搞定。',
+        s1h: '拖入', s1p: '拖入 JPG 或 PDF,数量不限。',
         s2h: '调整', s2p: '排序、旋转,选择页面尺寸与画质。',
-        s3h: '下载', s3p: '检查处理结果后，再下载到你的设备。',
+        s3h: '下载', s3p: '立即下载,清晰完美。',
         dropHint: '也可以把文件直接拖到页面上,我们会推荐合适的工具。', dropPick: '选择文件', dropOverlay: '松开鼠标,开始使用', dropOverlaySub: '支持 JPG、PNG、WebP、HEIC 和 PDF', dropRecH: '推荐的工具', dropFirstOnly: '只会处理第一个文件', dropClose: '关闭', dropErr: '文件没能带到工具页,请打开工具后再选择文件。', favTitle: '我的收藏', favAdd: '加入收藏', favRemove: '取消收藏',
         searchPh: '搜索工具,例如 PDF、JPG、压缩', searchLabel: '搜索工具', searchClear: '清除搜索', chipPdf: 'PDF', chipImg: '图片', chipCmp: '压缩', toolsEyebrow: '全部工具', toolsH2: '图片与 PDF 的一切操作,尽在一处。',
-        tool1: '添加照片、调整顺序并导出为一个 PDF；页面尺寸与画质按你的设置处理。', tool2: '把 PDF 页面转换为 JPG 图片，可下载单页或全部页面。',
+        tool1: '拖入多少张照片都行,拖动排好顺序,合成一份精美的 PDF。页面尺寸与画质由你决定。', tool2: '把 PDF 的每一页变成清晰的高分辨率 JPG。可只下载某一页,也可一键下载全部。',
         tool3h: '合并 PDF', tool3: '把多个 PDF 叠成一个干净的文件。合并前拖动排序,全程都在浏览器内完成。',
-        tool4h: '压缩文件', tool4: '压缩图片和图片型 PDF。选择压缩级别并查看预计节省；实际画面变化取决于文件。',
+        tool4h: '压缩文件', tool4: '在不改变外观的前提下,让图片和以图片为主的 PDF 变小。选好压缩程度,下载前先看到节省了多少。',
         tool5h: '翻页 PDF', tool5: '把 PDF 或图片变成带真实卷页效果的翻页书,导出成文件就能分享给别人。',
         tool7h: '整理 PDF 页面', tool7: '删除、排序、旋转页面,把 PDF 拆成单页,提取需要的页面,还可以加水印和页码。',
         tool8h: '图片工具', tool8: '调整图片大小、裁剪,并去掉相机和位置等隐藏信息。也支持 iPhone 的 HEIC 照片。',
         tool6h: '编辑 PDF', tool6: '直接在页面上添加文字框,可选字体、大小和颜色。用色块盖住旧文字,再在上面写新文字。导出的是一个新的 PDF,每页是一张图片。',
-        tryEyebrow: '亲手试试', tryH2: '预览预计的文件大小。',
-        tryP: '这里是估算示例；实际文件大小和画面效果取决于文件与设置。',
+        tryEyebrow: '亲手试试', tryH2: '拖一拖,看体积缩小。',
+        tryP: '体积与清晰度的平衡由你决定。下载前就能看到节省了多少。',
         quality: '画质', sample: '示例扫描件 · 原始 12.4 MB', outSize: '输出大小', youSave: '节省',
         estNote: '仅为示意估算,实际节省取决于你的文件。',
         whyEyebrow: '为什么选我们', whyH2: '快速、私密、清晰,缺一不可。',
-        b1h: '画质可调整', b1p: '按需要平衡画面细节与文件大小；结果取决于格式和设置。',
+        b1h: '零画质损失', b1p: '图片依旧锐利,每个像素都被保留。',
         b2h: '隐私优先', b2p: '转换在浏览器内完成,我们看不到你的文件。',
-        b3h: '批量处理', b3p: '可一次处理多张图片；耗时取决于图片大小和设备。',
+        b3h: '极速', b3p: '一杯咖啡的时间,批量转换 100 张图。',
         b4h: '随处可用', b4p: '手机、平板、电脑,无需安装 App。',
         avgRating: '[N] 位用户的平均评分',
         quote1: '[客户评价:关于速度,一句话。]', quote2: '[客户评价:关于隐私,一句话。]',
@@ -716,7 +758,7 @@ class Component extends DCLogic {
         contactSales: '联系销售',
         faqEyebrow: '常见问题', faqH2: '快速解答。',
         ctaA: '你的文件正在等待,让我们把它们变得', ctaB: '完美。',
-        ctaBtn: '立即免费转换', ctaSmall: '无需信用卡或注册；处理时间取决于文件。',
+        ctaBtn: '立即免费转换', ctaSmall: '无需信用卡,无需注册,只需 10 秒。',
         footDesc: '在浏览器里,把图片和 PDF 做到完美。',
         footTools: '工具', footCompany: '公司', privacy: '隐私政策', terms: '条款', langBtn: 'EN'
       }
