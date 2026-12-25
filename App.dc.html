@@ -327,7 +327,7 @@ button{font-family:inherit;cursor:pointer}
           </div>
         </sc-for>
         <sc-if value="{{pf.many}}" hint-placeholder-val="{{false}}">
-          <button class="mg-in" onClick="{{pf.all}}" style="width:100%;min-height:48px;margin-top:12px;border:1px solid var(--brand-t,#4B372D);border-radius:14px;background:transparent;color:var(--brand-t,#4B372D);font-weight:700;font-size:13px">{{t.cvAll}}</button>
+          <button class="mg-in" onClick="{{pf.all}}" style="width:100%;min-height:48px;margin-top:12px;border:1px solid var(--line,#E4DED3);border-radius:14px;background:transparent;color:var(--brand-t,#4B372D);font-weight:700;font-size:13px">{{t.cvAll}}</button>
         </sc-if>
       </div>
     </sc-if>
@@ -375,8 +375,8 @@ button{font-family:inherit;cursor:pointer}
         <label style="display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font-size:13px;font-weight:600"><input id="pw-pgnum" type="checkbox" style="width:20px;height:20px;accent-color:var(--brand-t,#4B372D)">{{pg.numLabel}}</label>
       </div>
       <button class="mg-in" onClick="{{pg.dlAll}}" style="width:100%;min-height:52px;margin-top:10px;border:0;border-radius:14px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-weight:700;font-size:14px">{{pg.dlAllTxt}}</button>
-      <button class="mg-in" onClick="{{pg.dlSel}}" style="width:100%;min-height:48px;margin-top:10px;border:1px solid var(--brand-t,#4B372D);border-radius:14px;background:transparent;color:var(--brand-t,#4B372D);font-weight:700;font-size:13px;opacity:{{pg.dlSelOp}};pointer-events:{{pg.dlSelPe}}">{{pg.dlSelTxt}}</button>
-      <button class="mg-in" onClick="{{pg.split}}" style="width:100%;min-height:48px;margin-top:10px;border:1px solid var(--brand-t,#4B372D);border-radius:14px;background:transparent;color:var(--brand-t,#4B372D);font-weight:700;font-size:13px">{{pg.splitTxt}}</button>
+      <button class="mg-in" onClick="{{pg.dlSel}}" style="width:100%;min-height:48px;margin-top:10px;border:1px solid var(--line,#E4DED3);border-radius:14px;background:transparent;color:var(--brand-t,#4B372D);font-weight:700;font-size:13px;opacity:{{pg.dlSelOp}};pointer-events:{{pg.dlSelPe}}">{{pg.dlSelTxt}}</button>
+      <button class="mg-in" onClick="{{pg.split}}" style="width:100%;min-height:48px;margin-top:10px;border:1px solid var(--line,#E4DED3);border-radius:14px;background:transparent;color:var(--brand-t,#4B372D);font-weight:700;font-size:13px">{{pg.splitTxt}}</button>
     </sc-if>
     <sc-if value="{{pg.busy}}" hint-placeholder-val="{{false}}"><div role="progressbar" style="margin-top:10px"><div style="height:6px;border-radius:99px;background:var(--line,#E6DDD2);overflow:hidden"><div style="height:100%;width:{{pg.pw}}%;background:#5A6B47;border-radius:99px;transition:width .25s"></div></div><div style="margin-top:6px;font-size:12px;font-weight:600;color:var(--sub,#6B5E54)">{{pg.pt}}</div></div></sc-if>
     <div role="status" style="margin-top:12px;font-size:15px;line-height:1.55;font-weight:700;color:var(--err,#A4472F)">{{pg.err}}</div>
@@ -410,15 +410,15 @@ button{font-family:inherit;cursor:pointer}
     <div style="margin-top:22px;padding-top:20px;border-top:1px solid var(--line,#E8E3DA)">
       <div style="font-size:12px;font-weight:700">{{itl.szTitle}}</div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
-        <sc-for list="{{itl.szOpts}}" as="o" hint-placeholder-count="5"><button class="dk-s" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;padding:0 14px;border:1px solid var(--brand-t,#4B372D);border-radius:999px;font-size:12px;font-weight:600;background:{{o.bg}};color:{{o.fg}}">{{o.text}}</button></sc-for>
+        <sc-for list="{{itl.szOpts}}" as="o" hint-placeholder-count="5"><button class="dk-s" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;font-size:12px;font-weight:600;background:{{o.bg}};color:{{o.fg}}">{{o.text}}</button></sc-for>
       </div>
       <div style="margin-top:16px;font-size:12px;font-weight:700">{{itl.crTitle}}</div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
-        <sc-for list="{{itl.crOpts}}" as="o" hint-placeholder-count="5"><button class="dk-s" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;padding:0 14px;border:1px solid var(--brand-t,#4B372D);border-radius:999px;font-size:12px;font-weight:600;background:{{o.bg}};color:{{o.fg}}">{{o.text}}</button></sc-for>
+        <sc-for list="{{itl.crOpts}}" as="o" hint-placeholder-count="5"><button class="dk-s" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;font-size:12px;font-weight:600;background:{{o.bg}};color:{{o.fg}}">{{o.text}}</button></sc-for>
       </div>
       <div style="margin-top:16px;font-size:12px;font-weight:700">{{itl.fmTitle}}</div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
-        <sc-for list="{{itl.fmOpts}}" as="o" hint-placeholder-count="4"><button class="dk-s" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;padding:0 14px;border:1px solid var(--brand-t,#4B372D);border-radius:999px;font-size:12px;font-weight:600;background:{{o.bg}};color:{{o.fg}}">{{o.text}}</button></sc-for>
+        <sc-for list="{{itl.fmOpts}}" as="o" hint-placeholder-count="4"><button class="dk-s" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;font-size:12px;font-weight:600;background:{{o.bg}};color:{{o.fg}}">{{o.text}}</button></sc-for>
       </div>
       <sc-if value="{{itl.showQ}}" hint-placeholder-val="{{true}}">
         <label for="pw-imq" style="display:block;margin-top:16px;font-size:12px;font-weight:600;color:var(--sub,#6B5F54)">{{itl.qLabel}}: {{itl.q}}%</label>
@@ -439,7 +439,7 @@ button{font-family:inherit;cursor:pointer}
             <button class="mg-in" onClick="{{r.dl}}" style="flex:none;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-weight:700;font-size:12px">{{itl.dlTxt}}</button>
           </div>
         </sc-for>
-        <sc-if value="{{itl.many}}" hint-placeholder-val="{{false}}"><button class="mg-in" onClick="{{itl.all}}" style="width:100%;min-height:48px;margin-top:10px;border:1px solid var(--brand-t,#4B372D);border-radius:14px;background:transparent;color:var(--brand-t,#4B372D);font-weight:700;font-size:13px">{{itl.allTxt}}</button></sc-if>
+        <sc-if value="{{itl.many}}" hint-placeholder-val="{{false}}"><button class="mg-in" onClick="{{itl.all}}" style="width:100%;min-height:48px;margin-top:10px;border:1px solid var(--line,#E4DED3);border-radius:14px;background:transparent;color:var(--brand-t,#4B372D);font-weight:700;font-size:13px">{{itl.allTxt}}</button></sc-if>
       </div>
     </sc-if>
   </div>
@@ -588,8 +588,8 @@ button{font-family:inherit;cursor:pointer}
             </sc-for>
           </select>
           <div style="display:flex;gap:8px;margin-top:8px">
-            <button class="dk-s" aria-pressed="{{ed.bOn}}" onClick="{{ed.toggleB}}" style="min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--brand-t,#4B372D);border-radius:999px;font-size:14px;font-weight:800;background:{{ed.bBg}};color:{{ed.bFg}}" aria-label="{{t.boldL}}">B</button>
-            <button class="dk-s" aria-pressed="{{ed.iOn}}" onClick="{{ed.toggleI}}" style="min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--brand-t,#4B372D);border-radius:999px;font-size:14px;font-style:italic;background:{{ed.iBg}};color:{{ed.iFg}}" aria-label="{{t.italicL}}">I</button>
+            <button class="dk-s" aria-pressed="{{ed.bOn}}" onClick="{{ed.toggleB}}" style="min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;font-size:14px;font-weight:800;background:{{ed.bBg}};color:{{ed.bFg}}" aria-label="{{t.boldL}}">B</button>
+            <button class="dk-s" aria-pressed="{{ed.iOn}}" onClick="{{ed.toggleI}}" style="min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;font-size:14px;font-style:italic;background:{{ed.iBg}};color:{{ed.iFg}}" aria-label="{{t.italicL}}">I</button>
           </div>
 
           <div style="display:flex;gap:12px;margin-top:16px">
@@ -607,7 +607,7 @@ button{font-family:inherit;cursor:pointer}
           <label for="pw-ecover" style="display:block;margin-top:12px;font-size:12px;font-weight:700;color:var(--brand-t,#4B372D)">{{t.coverL}}</label>
           <div style="display:flex;gap:8px;margin-top:6px">
             <input id="pw-ecover" type="color" value="{{ed.coverColor}}" onChange="{{ed.setCover}}" style="flex:1 1 auto;min-height:44px;padding:4px;border:1px solid var(--line,#DAD5CB);border-radius:12px;background:var(--card,#FFFFFF)">
-            <button class="dk-s" aria-pressed="{{ed.noCover}}" onClick="{{ed.clearCover}}" style="min-height:44px;padding:0 16px;border:1px solid var(--brand-t,#4B372D);border-radius:12px;font-size:13px;font-weight:600;background:{{ed.ncBg}};color:{{ed.ncFg}}">{{t.noCover}}</button>
+            <button class="dk-s" aria-pressed="{{ed.noCover}}" onClick="{{ed.clearCover}}" style="min-height:44px;padding:0 16px;border:1px solid var(--line,#E4DED3);border-radius:12px;font-size:13px;font-weight:600;background:{{ed.ncBg}};color:{{ed.ncFg}}">{{t.noCover}}</button>
           </div>
           <div style="margin-top:6px;font-size:12px;line-height:1.5;color:var(--sub,#75695C)">{{t.coverHelp}}</div>
 
@@ -688,7 +688,7 @@ button{font-family:inherit;cursor:pointer}
           <div style="margin-top:6px;font-size:12px;font-weight:600;color:var(--sub,#6B5F54)">{{t.cvMax}}</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
             <sc-for list="{{cv.maxOpts}}" as="o" hint-placeholder-count="5">
-              <button class="dk-s" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;padding:0 14px;border:1px solid var(--brand-t,#4B372D);border-radius:999px;font-size:12px;font-weight:600;background:{{o.bg}};color:{{o.fg}}">{{o.text}}</button>
+              <button class="dk-s" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;font-size:12px;font-weight:600;background:{{o.bg}};color:{{o.fg}}">{{o.text}}</button>
             </sc-for>
           </div>
           <label for="pw-cbg" style="display:block;margin-top:14px;font-size:12px;font-weight:600;color:var(--sub,#6B5F54)">{{t.cvBg}}</label>
@@ -714,7 +714,7 @@ button{font-family:inherit;cursor:pointer}
             </div>
           </sc-for>
           <sc-if value="{{cv.many}}" hint-placeholder-val="{{false}}">
-            <button class="mg-in" onClick="{{cv.all}}" style="width:100%;min-height:48px;margin-top:12px;border:1px solid var(--brand-t,#4B372D);border-radius:14px;background:transparent;color:var(--brand-t,#4B372D);font-weight:700;font-size:13px">{{t.cvAll}}</button>
+            <button class="mg-in" onClick="{{cv.all}}" style="width:100%;min-height:48px;margin-top:12px;border:1px solid var(--line,#E4DED3);border-radius:14px;background:transparent;color:var(--brand-t,#4B372D);font-weight:700;font-size:13px">{{t.cvAll}}</button>
           </sc-if>
           <button class="mg-in" onClick="{{cv.clear}}" style="width:100%;min-height:44px;margin-top:8px;border:0;border-radius:14px;background:transparent;color:var(--sub,#6B5F54);font-weight:600;font-size:12px">{{t.cvMoreBtn}}</button>
         </div>
