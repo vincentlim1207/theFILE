@@ -560,8 +560,10 @@ button{font-family:inherit;cursor:pointer}
             <div data-page="1" style="position:relative;width:{{ed.zw}};margin:0 auto;cursor:{{ed.zcur}};aspect-ratio:{{ed.ratio}};container-type:inline-size;background:#FFFFFF;box-shadow:0 10px 30px rgba(59,36,22,0.16);overflow:hidden;touch-action:none;user-select:none">
               <img src="{{ed.url}}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none">
               <sc-for list="{{ed.items}}" as="it" hint-placeholder-count="2">
-                <div onPointerDown="{{it.down}}" onPointerMove="{{it.move}}" onPointerUp="{{it.up}}" style="position:absolute;left:{{it.left}};top:{{it.top}};font-size:{{it.fs}};line-height:1.25;font-family:{{it.fam}};color:{{it.color}};font-weight:{{it.wt}};font-style:{{it.st}};background:{{it.bg}};padding:{{it.pad}};margin:{{it.mar}};white-space:pre;cursor:move;touch-action:none;outline:{{it.ol}};outline-offset:2px">{{it.t}}</div>
+                <div data-iid="{{it.id}}" onPointerDown="{{it.down}}" onPointerMove="{{it.move}}" onPointerUp="{{it.up}}" style="box-sizing:content-box;width:{{it.w}};height:{{it.h}};text-align:{{it.ta}};text-decoration:{{it.deco}};text-underline-offset:0.14em;position:absolute;left:{{it.left}};top:{{it.top}};font-size:{{it.fs}};line-height:1.25;font-family:{{it.fam}};color:{{it.color}};font-weight:{{it.wt}};font-style:{{it.st}};background:{{it.bg}};background-clip:{{it.bgc}};padding:{{it.pad}};margin:{{it.mar}};white-space:pre;cursor:move;touch-action:none;outline:{{it.ol}};outline-offset:2px">{{it.t}}</div>
               </sc-for>
+              <sc-if value="{{ed.showGx}}" hint-placeholder-val="{{false}}"><div style="position:absolute;top:0;bottom:0;left:{{ed.gx}};width:0;border-left:1px dashed #E0457B;pointer-events:none"></div></sc-if>
+              <sc-if value="{{ed.showGy}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:0;right:0;top:{{ed.gy}};height:0;border-top:1px dashed #E0457B;pointer-events:none"></div></sc-if>
             </div>
           </div>
         </sc-if>
@@ -577,7 +579,10 @@ button{font-family:inherit;cursor:pointer}
 
         <button class="mg-in" onClick="{{ed.add}}" style="width:100%;min-height:48px;margin-top:18px;border:0;border-radius:14px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-weight:700;font-size:13px;opacity:{{ed.addO}};pointer-events:{{ed.addPe}}">+ {{t.addText}}</button>
 
+        <button class="mg-in" onClick="{{ed.addLine}}" style="width:100%;min-height:48px;margin-top:8px;border:1px solid var(--line,#E4DED3);border-radius:14px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font-weight:700;font-size:13px;opacity:{{ed.addO}};pointer-events:{{ed.addPe}}">{{ed.addLineL}}</button>
+
         <div style="opacity:{{ed.dim}};pointer-events:{{ed.pe}};transition:opacity .25s">
+          <sc-if value="{{ed.showText}}" hint-placeholder-val="{{true}}">
           <label for="pw-etext" style="display:block;margin-top:18px;font-size:12px;font-weight:700;color:var(--brand-t,#4B372D)">{{t.textL}}</label>
           <textarea id="pw-etext" rows="2" value="{{ed.text}}" onChange="{{ed.setText}}" style="width:100%;margin-top:6px;padding:10px 14px;border:1px solid var(--line,#DAD5CB);border-radius:12px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font:500 12px 'Inter','Noto Sans SC',sans-serif;resize:vertical"></textarea>
 
@@ -590,6 +595,11 @@ button{font-family:inherit;cursor:pointer}
           <div style="display:flex;gap:8px;margin-top:8px">
             <button class="dk-s" aria-pressed="{{ed.bOn}}" onClick="{{ed.toggleB}}" style="min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;font-size:14px;font-weight:800;background:{{ed.bBg}};color:{{ed.bFg}}" aria-label="{{t.boldL}}">B</button>
             <button class="dk-s" aria-pressed="{{ed.iOn}}" onClick="{{ed.toggleI}}" style="min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;font-size:14px;font-style:italic;background:{{ed.iBg}};color:{{ed.iFg}}" aria-label="{{t.italicL}}">I</button>
+            <button class="dk-s" aria-pressed="{{ed.uOn}}" onClick="{{ed.toggleU}}" style="min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;font-size:14px;font-weight:600;text-decoration:underline;background:{{ed.uBg}};color:{{ed.uFg}}" aria-label="{{ed.uL}}" title="{{ed.uL}}">U</button>
+          </div>
+          <div style="margin-top:12px;font-size:12px;font-weight:700;color:var(--brand-t,#4B372D)">{{ed.taL}}</div>
+          <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
+            <sc-for list="{{ed.taOpts}}" as="o" hint-placeholder-count="3"><button class="dk-s" aria-pressed="{{o.on}}" onClick="{{o.pick}}" aria-label="{{o.text}}" title="{{o.text}}" style="display:flex;align-items:center;justify-content:center;min-height:44px;min-width:52px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:{{o.bg}};color:{{o.fg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{o.icon}}"/></svg></button></sc-for>
           </div>
 
           <div style="display:flex;gap:12px;margin-top:16px">
@@ -610,6 +620,27 @@ button{font-family:inherit;cursor:pointer}
             <button class="dk-s" aria-pressed="{{ed.noCover}}" onClick="{{ed.clearCover}}" style="min-height:44px;padding:0 16px;border:1px solid var(--line,#E4DED3);border-radius:12px;font-size:13px;font-weight:600;background:{{ed.ncBg}};color:{{ed.ncFg}}">{{t.noCover}}</button>
           </div>
           <div style="margin-top:6px;font-size:12px;line-height:1.5;color:var(--sub,#75695C)">{{t.coverHelp}}</div>
+          </sc-if>
+          <sc-if value="{{ed.isLine}}" hint-placeholder-val="{{false}}">
+            <label for="pw-llen" style="display:block;margin-top:18px;font-size:12px;font-weight:700;color:var(--brand-t,#4B372D)">{{ed.lnLenL}}: {{ed.lnLen}}%</label>
+            <input id="pw-llen" type="range" min="2" max="100" step="1" value="{{ed.lnLen}}" onChange="{{ed.setLen}}" style="width:100%;min-height:36px;margin-top:6px;accent-color:var(--brand-t,#4B372D)">
+            <label for="pw-lth" style="display:block;margin-top:10px;font-size:12px;font-weight:700;color:var(--brand-t,#4B372D)">{{ed.lnThL}}</label>
+            <input id="pw-lth" type="range" min="0.5" max="14" step="0.5" value="{{ed.lnTh}}" onChange="{{ed.setTh}}" style="width:100%;min-height:36px;margin-top:6px;accent-color:var(--brand-t,#4B372D)">
+            <label for="pw-lcol" style="display:block;margin-top:10px;font-size:12px;font-weight:700;color:var(--brand-t,#4B372D)">{{ed.lnColL}}</label>
+            <input id="pw-lcol" type="color" value="{{ed.color}}" onChange="{{ed.setColor}}" style="width:100%;min-height:44px;margin-top:6px;padding:4px;border:1px solid var(--line,#DAD5CB);border-radius:12px;background:var(--card,#FFFFFF)">
+          </sc-if>
+          <sc-if value="{{ed.has}}" hint-placeholder-val="{{false}}">
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line,#E4DED3)">
+              <div style="font-size:13px;font-weight:800">{{ed.alTitle}}</div>
+              <div style="margin-top:6px;font-size:12px;line-height:1.5;color:var(--sub,#75695C)">{{ed.alHelp}}</div>
+              <div style="margin-top:12px;font-size:12px;font-weight:700;color:var(--brand-t,#4B372D)">{{ed.alPageL}}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><sc-for list="{{ed.alPage}}" as="o" hint-placeholder-count="6"><button class="dk-s" onClick="{{o.run}}" aria-label="{{o.text}}" title="{{o.text}}" style="display:flex;align-items:center;justify-content:center;min-height:42px;min-width:42px;padding:0 10px;border:1px solid var(--line,#E4DED3);border-radius:12px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{o.icon}}"/></svg></button></sc-for></div>
+              <div style="margin-top:12px;font-size:12px;font-weight:700;color:var(--brand-t,#4B372D)">{{ed.alAllL}}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><sc-for list="{{ed.alAll}}" as="o" hint-placeholder-count="6"><button class="dk-s" onClick="{{o.run}}" aria-label="{{o.text}}" title="{{o.text}}" style="display:flex;align-items:center;justify-content:center;min-height:42px;min-width:42px;padding:0 10px;border:1px solid var(--line,#E4DED3);border-radius:12px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{o.icon}}"/></svg></button></sc-for></div>
+              <div style="margin-top:12px;font-size:12px;font-weight:700;color:var(--brand-t,#4B372D)">{{ed.alSpL}}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><sc-for list="{{ed.alSp}}" as="o" hint-placeholder-count="2"><button class="dk-s" onClick="{{o.run}}" aria-label="{{o.text}}" title="{{o.text}}" style="display:flex;align-items:center;justify-content:center;min-height:42px;min-width:42px;padding:0 10px;border:1px solid var(--line,#E4DED3);border-radius:12px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{o.icon}}"/></svg></button></sc-for></div>
+            </div>
+          </sc-if>
 
           <button class="mg-in" onClick="{{ed.del}}" style="width:100%;min-height:48px;margin-top:16px;border:0;border-radius:14px;background:var(--tint,#F6EEE3);color:var(--err,#A4472F);font-weight:700;font-size:13px">{{t.delText}}</button>
         </div>
@@ -1169,6 +1200,44 @@ class Component extends DCLogic {
       putItems(arr.concat([{ id, t: t.newText, x: 12 + (arr.length % 5) * 4, y: 12 + (arr.length % 5) * 6, size: 22, font: 0, color: '#1D1B18', b: false, i: false, cover: '' }]));
       this.setState({ esel: id });
     };
+    const addLine = () => {
+      const st = this.state || {}; const arr = getItems(st);
+      const id = Date.now() % 1000000 + arr.length;
+      putItems(arr.concat([{ id, ln: true, t: '', x: 12, y: 30 + (arr.length % 6) * 5, len: 40, th: 2.5, color: '#1D1B18' }]));
+      this.setState({ esel: id });
+    };
+    const measure = (pageEl, id) => {
+      const el = pageEl.querySelector('[data-iid="' + id + '"]'); if (!el) return null;
+      const r = el.getBoundingClientRect(), b = pageEl.getBoundingClientRect();
+      return { w: (r.width / b.width) * 100, h: (r.height / b.height) * 100 };
+    };
+    const alignRun = (scope, kind) => () => {
+      const st = this.state || {}; const pageEl = document.querySelector('[data-page]'); if (!pageEl) return;
+      const arr = getItems(st); const ref = arr.find((x) => x.id === st.esel); if (!ref) return;
+      const dim = (x) => { const m = measure(pageEl, x.id) || { w: 0, h: 0 }; return { w: m.w, h: x.ln ? 0 : m.h }; };
+      const rd = dim(ref); const M = 5;
+      const R = scope === 'page' ? { x: M, y: M, w: 100 - 2 * M, h: 100 - 2 * M } : { x: ref.x, y: ref.y, w: rd.w, h: rd.h };
+      const targets = scope === 'page' ? [ref] : arr.filter((x) => x.id !== ref.id);
+      const cl = (v) => Math.max(0, Math.min(100, v));
+      putItems(arr.map((x) => {
+        if (targets.indexOf(x) < 0) return x;
+        const d = dim(x); const p = {};
+        if (kind === 'l') p.x = cl(R.x); if (kind === 'c') p.x = cl(R.x + R.w / 2 - d.w / 2); if (kind === 'r') p.x = cl(R.x + R.w - d.w);
+        if (kind === 't') p.y = cl(R.y); if (kind === 'm') p.y = cl(R.y + R.h / 2 - d.h / 2); if (kind === 'b') p.y = cl(R.y + R.h - d.h);
+        return Object.assign({}, x, p);
+      }));
+    };
+    const spreadRun = (axis) => () => {
+      const st = this.state || {}; const pageEl = document.querySelector('[data-page]'); if (!pageEl) return;
+      const arr = getItems(st); if (arr.length < 3) return;
+      const k = axis === 'v' ? 'y' : 'x';
+      const rows = arr.map((x) => { const m = measure(pageEl, x.id) || { w: 0, h: 0 }; return { x, pos: x[k], size: axis === 'v' ? (x.ln ? 0 : m.h) : m.w }; }).sort((a, b) => a.pos - b.pos);
+      const first = rows[0], last = rows[rows.length - 1];
+      const span = last.pos + last.size - first.pos; const sum = rows.reduce((a, r) => a + r.size, 0);
+      const gap = (span - sum) / (rows.length - 1); let cur = first.pos; const np = {};
+      rows.forEach((r) => { np[r.x.id] = cur; cur += r.size + gap; });
+      putItems(arr.map((x) => { const p = {}; p[k] = Math.max(0, Math.min(100, np[x.id])); return Object.assign({}, x, p); }));
+    };
     const patchSel = (patch) => { const st = this.state || {}; putItems(getItems(st).map((x) => (x.id === st.esel ? Object.assign({}, x, patch) : x))); };
     const delSel = () => { const st = this.state || {}; putItems(getItems(st).filter((x) => x.id !== st.esel)); this.setState({ esel: 0 }); };
     const EFONTS = [
@@ -1192,6 +1261,7 @@ class Component extends DCLogic {
           const g = c.getContext('2d'); g.drawImage(im, 0, 0, pg.w, pg.h);
           const sc = pg.w / 800;
           for (const x of ((st.items || {})[pi] || [])) {
+            if (x.ln) { g.fillStyle = x.color; g.fillRect((x.x / 100) * pg.w, (x.y / 100) * pg.h, (x.len / 100) * pg.w, Math.max(1, x.th * sc)); continue; }
             const px = x.size * sc, lh = px * 1.25;
             try { await document.fonts.load(fontStr(x, px), x.t); } catch (e) {}
             g.font = fontStr(x, px);
@@ -1204,7 +1274,13 @@ class Component extends DCLogic {
             const m = g.measureText('Mg');
             const A = m.fontBoundingBoxAscent || px * 0.9, D = m.fontBoundingBoxDescent || px * 0.25;
             const lines = String(x.t).split('\n');
-            lines.forEach((ln, li) => { g.fillText(ln, (x.x / 100) * pg.w, (x.y / 100) * pg.h + li * lh + (lh - (A + D)) / 2 + A); });
+            const wl = lines.map((q) => g.measureText(q).width); const wm = Math.max.apply(null, wl);
+            lines.forEach((ln, li) => {
+              const off = x.ta === 'c' ? (wm - wl[li]) / 2 : x.ta === 'r' ? wm - wl[li] : 0;
+              const lx = (x.x / 100) * pg.w + off, base = (x.y / 100) * pg.h + li * lh + (lh - (A + D)) / 2 + A;
+              g.fillText(ln, lx, base);
+              if (x.u && ln.length) g.fillRect(lx, base + px * 0.12, wl[li], Math.max(1, px * 0.06));
+            });
           }
           const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
           out.push({ w: pg.w, h: pg.h, bytes: new Uint8Array(await blob.arrayBuffer()) });
@@ -1898,35 +1974,73 @@ class Component extends DCLogic {
       const d = this._drag; if (!d || d.id !== id) return;
       const now = Date.now(); if (this._dT && now - this._dT < 16) return; this._dT = now;
       const b = d.box;
-      const nx = Math.max(0, Math.min(96, ((e.clientX - b.left) / b.width) * 100 - d.ox));
-      const ny = Math.max(0, Math.min(96, ((e.clientY - b.top) / b.height) * 100 - d.oy));
+      let nx = ((e.clientX - b.left) / b.width) * 100 - d.ox;
+      let ny = ((e.clientY - b.top) / b.height) * 100 - d.oy;
+      nx = Math.max(0, Math.min(d.ln ? Math.max(0, 100 - d.w) : 96, nx)); ny = Math.max(0, Math.min(96, ny));
+      let gx = null, gy = null;
+      if (!e.altKey) {
+        const T = 1.0; let bx = T, by = T;
+        const tx = [50], ty = [50];
+        d.others.forEach((o) => { tx.push(o.x, o.x + o.w / 2, o.x + o.w); ty.push(o.y, o.y + o.h / 2, o.y + o.h); });
+        const mx = [0, d.w / 2, d.w], my = [0, d.h / 2, d.h];
+        let sx = 0, sy = 0;
+        mx.forEach((m) => tx.forEach((t2) => { const df = Math.abs(nx + m - t2); if (df < bx) { bx = df; sx = t2 - (nx + m); gx = t2; } }));
+        my.forEach((m) => ty.forEach((t2) => { const df = Math.abs(ny + m - t2); if (df < by) { by = df; sy = t2 - (ny + m); gy = t2; } }));
+        if (gx !== null) nx += sx; if (gy !== null) ny += sy;
+      }
       const st = this.state || {};
       const arr = getItems(st).map((x) => (x.id === id ? Object.assign({}, x, { x: nx, y: ny }) : x));
-      const m = Object.assign({}, st.items || {}); m[st.epi || 0] = arr; this.setState({ items: m });
+      const m = Object.assign({}, st.items || {}); m[st.epi || 0] = arr; this.setState({ items: m, gx, gy });
     };
     const downFn = (id) => (e) => {
       const st = this.state || {};
       const pageEl = e.currentTarget.closest('[data-page]'); if (!pageEl) return;
       const b = pageEl.getBoundingClientRect();
       const it = getItems(st).find((x) => x.id === id); if (!it) return;
-      this._drag = { id, box: b, ox: ((e.clientX - b.left) / b.width) * 100 - it.x, oy: ((e.clientY - b.top) / b.height) * 100 - it.y };
+      const mm = (x) => { const m = measure(pageEl, x.id) || { w: 0, h: 0 }; return { x: x.x, y: x.y, w: m.w, h: x.ln ? 0 : m.h }; };
+      const me = mm(it); const others = getItems(st).filter((x) => x.id !== id).map(mm);
+      this._drag = { id, box: b, ln: !!it.ln, w: me.w, h: me.h, others, ox: ((e.clientX - b.left) / b.width) * 100 - it.x, oy: ((e.clientY - b.top) / b.height) * 100 - it.y };
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
       this.setState({ esel: id });
     };
-    const upFn = () => { this._drag = null; };
+    const upFn = () => { this._drag = null; this.setState({ gx: null, gy: null }); };
+    const AL = [
+      ['l', ['Align left', '靠左对齐'], 'M4 3v18M8 7h12M8 14h7', ['Align left edges', '左边对齐']],
+      ['c', ['Centre horizontally', '水平居中'], 'M12 3v18M6 7h12M8.5 14h7', ['Centre horizontally', '水平居中']],
+      ['r', ['Align right', '靠右对齐'], 'M20 3v18M4 7h12M9 14h7', ['Align right edges', '右边对齐']],
+      ['t', ['Align top', '顶端对齐'], 'M3 4h18M7 8v12M14 8v7', ['Align tops', '顶部对齐']],
+      ['m', ['Centre vertically', '垂直居中'], 'M3 12h18M7 6v12M14 8v8', ['Centre vertically', '垂直居中']],
+      ['b', ['Align bottom', '底端对齐'], 'M3 20h18M7 4v12M14 9v7', ['Align bottoms', '底部对齐']]
+    ];
     const SW = ['#1D1B18', '#4B372D', '#5A6B47', '#A4472F', '#2F5D9E', '#C98A1B', '#FFFFFF'];
     const Z = Math.min(4, Math.max(1, Number(s.edZ) || 1)); const ZW = Z === 1 ? 'min(100%,640px)' : Math.round(640 * Z) + 'px';
     const ed = {
       url: ecur.url, ratio: (ecur.w / ecur.h).toFixed(4),
       items: elist.map((x) => ({
-        id: x.id, t: x.t, left: x.x + '%', top: x.y + '%', fs: (x.size / 8) + 'cqw', fam: EFONTS[x.font].css, color: x.color,
-        wt: x.b ? 700 : 400, st: x.i ? 'italic' : 'normal',
-        bg: x.cover || 'transparent', pad: x.cover ? '0.15em' : '0', mar: x.cover ? '-0.15em' : '0',
+        id: x.id, t: x.t || '', left: x.x + '%', top: x.y + '%', fs: ((x.size || 22) / 8) + 'cqw', fam: EFONTS[x.font || 0].css, color: x.color,
+        wt: x.b ? 700 : 400, st: x.i ? 'italic' : 'normal', deco: x.u ? 'underline' : 'none', ta: x.ta || 'left',
+        w: x.ln ? x.len + '%' : 'auto', h: x.ln ? (x.th / 8) + 'cqw' : 'auto', bgc: x.ln ? 'content-box' : 'border-box',
+        bg: x.ln ? x.color : (x.cover || 'transparent'), pad: x.ln ? '1.2cqw 0' : (x.cover ? '0.15em' : '0'), mar: x.ln ? '-1.2cqw 0' : (x.cover ? '-0.15em' : '0'),
         ol: x.id === s.esel ? '2px dashed #5A6B47' : '1px dashed rgba(90,107,71,0.0)',
         down: downFn(x.id), move: moveFn(x.id), up: upFn
       })),
       has: !!esel, pe: esel ? 'auto' : 'none', dim: esel ? 1 : 0.45,
-      text: esel ? esel.t : '', size: esel ? esel.size : 44, color: esel ? esel.color : '#1D1B18',
+      showText: !(esel && esel.ln), isLine: !!(esel && esel.ln), addLine, addLineL: L(['+ Add line / underline', '+ 添加直线 / 下划线']),
+      lnLenL: L(['Line length', '线条长度']), lnThL: L(['Thickness', '线条粗细']), lnColL: L(['Line colour', '线条颜色']),
+      lnLen: esel && esel.ln ? Math.round(esel.len) : 40, lnTh: esel && esel.ln ? esel.th : 2.5,
+      setLen: (e) => patchSel({ len: Math.max(2, Math.min(100, Number(e.target.value))) }), setTh: (e) => patchSel({ th: Math.max(0.5, Math.min(14, Number(e.target.value))) }),
+      uOn: !!(esel && esel.u), toggleU: () => patchSel({ u: !(esel && esel.u) }),
+      uBg: esel && esel.u ? 'var(--brand-b,#4B372D)' : 'transparent', uFg: esel && esel.u ? 'var(--on-brand,#FFFFFF)' : 'var(--brand-t,#4B372D)', uL: L(['Underline', '下划线']),
+      taL: L(['Text alignment (for several lines)', '文字对齐(多行时)']),
+      taOpts: [['l', ['Left', '靠左'], 'M4 6h16M4 10h10M4 14h16M4 18h10'], ['c', ['Centre', '居中'], 'M4 6h16M7 10h10M4 14h16M7 18h10'], ['r', ['Right', '靠右'], 'M4 6h16M10 10h10M4 14h16M10 18h10']].map((q) => { const cur = esel ? (esel.ta || 'l') : 'l'; const sel = cur === q[0]; return { text: L(q[1]), icon: q[2], on: sel, bg: sel ? 'var(--brand-b,#4B372D)' : 'transparent', fg: sel ? 'var(--on-brand,#FFFFFF)' : 'var(--brand-t,#4B372D)', pick: () => patchSel({ ta: q[0] }) }; }),
+      alTitle: L(['Align & arrange', '对齐与排列']),
+      alHelp: L(['Drag an item: dashed guides appear and it snaps when edges or centres line up with other items or the page centre. Hold Alt to turn snapping off.', '拖动对象时,边缘或中心与其他对象或页面中心对齐会出现虚线参考线并自动吸附。按住 Alt 可暂时关闭吸附。']),
+      alPageL: L(['Align the selected item to the page', '把所选对象对齐到页面']), alAllL: L(['Align all other items to the selected one', '把其他所有对象对齐到所选对象']), alSpL: L(['Even spacing across the page (3+ items)', '在页面上均匀分布(至少 3 个对象)']),
+      alPage: AL.map((q) => ({ text: L(q[1]), icon: q[2], run: alignRun('page', q[0]) })),
+      alAll: AL.map((q) => ({ text: L(q[3]), icon: q[2], run: alignRun('items', q[0]) })),
+      alSp: [['v', ['Distribute vertically', '垂直均匀分布'], 'M4 3h16M4 21h16M8 9h8v6H8z'], ['h', ['Distribute horizontally', '水平均匀分布'], 'M3 4v16M21 4v16M9 8v8h6V8z']].map((q) => ({ text: L(q[1]), icon: q[2], run: spreadRun(q[0]) })),
+      showGx: s.gx !== null && s.gx !== undefined, gx: s.gx + '%', showGy: s.gy !== null && s.gy !== undefined, gy: s.gy + '%',
+      text: esel ? (esel.t || '') : '', size: esel && esel.size ? esel.size : 44, color: esel ? esel.color : '#1D1B18',
       setText: (e) => patchSel({ t: e.target.value }), setSize: (e) => patchSel({ size: Number(e.target.value) }), setColor: (e) => patchSel({ color: e.target.value }),
       toggleB: () => patchSel({ b: !(esel && esel.b) }), toggleI: () => patchSel({ i: !(esel && esel.i) }),
       bOn: !!(esel && esel.b), iOn: !!(esel && esel.i),
@@ -1944,9 +2058,9 @@ class Component extends DCLogic {
       addO: epg.length ? 1 : 0.45, addPe: epg.length ? 'auto' : 'none',
       expPe: epg.length ? 'auto' : 'none',
       fontOpts: EFONTS.map((f, fi) => ({ v: fi, text: L(f.n), sel: !!(esel && esel.font === fi) })),
-      fontIdx: esel ? esel.font : 0,
+      fontIdx: esel ? (esel.font || 0) : 0,
       setFont: (e) => patchSel({ font: Number(e.target.value) }),
-      pt: esel ? Math.round(esel.size * 0.7438) : 16,
+      pt: esel && esel.size ? Math.round(esel.size * 0.7438) : 16,
       setPt: (e) => patchSel({ size: Math.max(5, Math.min(160, Number(e.target.value) / 0.7438)) }),
       coverColor: esel && esel.cover ? esel.cover : '#FFFFFF',
       setCover: (e) => patchSel({ cover: e.target.value }),
