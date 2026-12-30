@@ -94,6 +94,7 @@ button{font-family:inherit;cursor:pointer}
 @keyframes selPop{0%{scale:.86}60%{scale:1.14}100%{scale:1}}
 @media (prefers-reduced-motion:reduce){.mg-in,.mg-ic,.dk,.dk-s,.pop{transition:none!important;animation:none!important}}
 input[type=range]{accent-color:var(--olive-t,#5A6B47)}
+@media(max-width:640px){.tbar{display:grid!important;grid-template-columns:1fr 1fr;gap:16px 14px!important;padding:20px 16px!important}.tbar>div{min-width:0}.tbar>div>div:first-child{font-size:17px!important}.tbar>div>div:last-child{font-size:11px!important;line-height:1.35}}
 @media(max-width:760px){.navlinks{display:none!important}.navact{margin-left:auto}}
 @media(max-width:640px){header{padding:8px 10px!important}header>div{justify-content:center!important;border-radius:24px!important;padding:6px 8px!important;gap:0!important}header>div>a{min-height:34px!important;justify-content:center}header .navact{margin-left:0!important;width:100%;justify-content:center!important;gap:6px!important;flex-wrap:nowrap!important}header .navact [role=group] button{width:auto!important;min-width:32px!important;min-height:32px!important;padding:0 8px!important}header .navact>button{justify-content:center!important;text-align:center;min-height:34px!important;padding:0 12px 0 4px!important;font-size:12px!important}header .navact>button:not(:has(span)){padding:0 14px!important}header .navact>button:not(:has(svg)){padding:0 16px!important}}
 .fx-stage{position:relative;height:200px;border-radius:14px;overflow:hidden;background-color:#46332A;background-image:radial-gradient(rgba(255,246,227,0.12) 1px,transparent 1.5px);background-size:16px 16px}
@@ -279,7 +280,7 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
 
 <!-- TRUST BAR -->
 <section style="border-top:1px solid var(--line,#E8E3DA);border-bottom:1px solid var(--line,#E8E3DA);background:var(--card,#FFFFFF)">
-  <div style="max-width:1200px;margin:0 auto;padding:36px 24px;display:flex;flex-wrap:wrap;gap:24px 40px;justify-content:space-between">
+  <div class="tbar" style="max-width:1200px;margin:0 auto;padding:36px 24px;display:flex;flex-wrap:wrap;gap:24px 40px;justify-content:space-between">
     <div style="flex:1 1 200px"><div style="font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:22px;letter-spacing:{{ls}}">{{t.tb1h}}</div><div style="margin-top:4px;font-size:12px;color:var(--sub,#6B5F54)">{{t.tb1}}</div></div>
     <div style="flex:1 1 200px"><div style="font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:22px;letter-spacing:{{ls}}">{{t.tb2h}}</div><div style="margin-top:4px;font-size:12px;color:var(--sub,#6B5F54)">{{t.tb2}}</div></div>
     <div style="flex:1 1 200px"><div style="font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:22px;letter-spacing:{{ls}}">{{t.tb3h}}</div><div style="margin-top:4px;font-size:12px;color:var(--sub,#6B5F54)">{{t.tb3}}</div></div>
