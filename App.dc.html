@@ -2109,7 +2109,7 @@ class Component extends DCLogic {
       prevL: zh ? '上一页' : 'Previous page', nextL: zh ? '下一页' : 'Next page',
       label: (zh ? '第 ' : 'Page ') + pageNo + (zh ? ' 页 / 共 ' : ' of ') + (this._np || 0) + (zh ? ' 页' : '')
     };
-    const link = (/claude\.ai/.test(window.location.host) ? 'https://claude.ai/artifact/DQC7yXQ2ftJF4xCZaao9iJ' : window.location.origin + window.location.pathname) + '?book=' + (s.shareCode || '');
+    const link = (/claude\.ai/.test(window.location.host) ? 'https://claude.ai/artifact/DQC7yXQ2ftJF4xCZaao9iJ' : window.location.origin + window.location.pathname.replace(/[^\/]*$/, '') + 'book.html') + (/claude\.ai/.test(window.location.host) ? '?book=' : '?id=') + (s.shareCode || '');
     const epg = this._epages || [];
     const ecur = epg[s.epi] || epg[0] || { url: '', w: 8, h: 11 };
     const elist = (s.items[s.epi] || []);
