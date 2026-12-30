@@ -380,13 +380,14 @@ button{font-family:inherit;cursor:pointer}
         <button class="dk-s" onClick="{{pg.delSel}}" style="min-height:44px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:var(--card,#FFFFFF);color:var(--brand-t,#4B372D);font-size:12px;font-weight:600;color:var(--err,#A4472F);opacity:{{pg.delSelOp}};pointer-events:{{pg.delSelPe}}">{{pg.delSelTxt}}</button>
         <button class="dk-s" onClick="{{pg.clear}}" style="min-height:44px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:var(--card,#FFFFFF);color:var(--brand-t,#4B372D);font-size:12px;font-weight:600">{{pg.clearTxt}}</button>
       </div>
+      <div style="margin-top:10px;font-size:12px;color:var(--sub,#6B5F54)">{{pg.dragHint}}</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px;margin-top:12px">
         <sc-for list="{{pg.items}}" as="it" hint-placeholder-count="4">
-          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border:{{it.sw}} solid {{it.bd}};border-radius:16px;background:var(--card,#FFFFFF)">
+          <div draggable="true" onDragStart="{{it.dStart}}" onDragOver="{{it.dOver}}" onDrop="{{it.dDrop}}" onDragEnd="{{it.dEnd}}" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border:{{it.sw}} solid {{it.bd}};border-radius:16px;background:var(--card,#FFFFFF);cursor:grab;opacity:{{it.dOp}};outline:{{it.dOutline}};outline-offset:2px">
             <button onClick="{{it.toggle}}" aria-pressed="{{it.sel}}" aria-label="{{it.selLabel}}" style="width:130px;height:130px;display:flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:var(--tint,#F3F0EA);padding:0;overflow:hidden">
               <img src="{{it.src}}" alt="" draggable="false" style="width:{{it.w}}px;height:{{it.h}}px;transform:rotate({{it.rot}}deg);transition:transform .2s;background:#FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,0.18)">
             </button>
-            <div style="font-size:12px;font-weight:700">{{it.n}}</div>
+            <div style="font-size:12px;font-weight:700"><span aria-hidden="true" style="opacity:.45;margin-right:4px">⠿</span>{{it.n}}</div>
             <div style="display:flex;gap:4px">
               <button class="dk-s" aria-label="{{pg.leftL}}" title="{{pg.leftL}}" onClick="{{it.left}}" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line,#E4DED3);border-radius:10px;background:var(--card,#FFFFFF);color:var(--brand-t,#4B372D);padding:0;opacity:{{it.lOp}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
               <button class="dk-s" aria-label="{{pg.rightL}}" title="{{pg.rightL}}" onClick="{{it.right}}" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line,#E4DED3);border-radius:10px;background:var(--card,#FFFFFF);color:var(--brand-t,#4B372D);padding:0;opacity:{{it.rOp}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -2554,11 +2555,18 @@ class Component extends DCLogic {
           selLabel: L(['Select page ' + (i + 1), '选择第 ' + (i + 1) + ' 页']),
           toggle: () => { p.sel = !p.sel; pgBump(); },
           left: () => pgMove(i, -1), right: () => pgMove(i, 1),
+          dStart: (e) => { this._pgd = i; try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'pg' + i); } catch (x) {} setTimeout(() => pgBump(), 0); },
+          dOver: (e) => { if (this._pgd == null) return; e.preventDefault(); try { e.dataTransfer.dropEffect = 'move'; } catch (x) {} if (this._pgo !== i) { this._pgo = i; pgBump(); } },
+          dDrop: (e) => { if (this._pgd == null) return; e.preventDefault(); e.stopPropagation(); const a = this._pg || []; const f = this._pgd; this._pgd = null; this._pgo = null; if (f !== i && a[f]) { const x = a.splice(f, 1)[0]; a.splice(i, 0, x); } pgBump(); },
+          dEnd: () => { this._pgd = null; this._pgo = null; pgBump(); },
+          dOp: this._pgd === i ? 0.4 : 1,
+          dOutline: (this._pgd != null && this._pgo === i && this._pgd !== i) ? '2px dashed var(--brand-b,#4B372D)' : 'none',
           rotate: () => { p.rot = (p.rot + 90) % 360; pgBump(); },
           rm: () => { this._pg.splice(i, 1); pgBump(); },
           lOp: i === 0 ? 0.35 : 1, rOp: i === pgList.length - 1 ? 0.35 : 1
         };
       }),
+      dragHint: L(['Tip: drag a page with your mouse to move it, or use the arrow buttons.', '提示:可用鼠标拖动页面来调整顺序,也可以点击箭头按钮。']),
       leftL: L(['Move earlier', '前移']), rightL: L(['Move later', '后移']), rotL: L(['Rotate 90°', '旋转 90°']), rmL: L(['Delete page', '删除此页']),
       wmLabel: L(['Watermark text (optional)', '水印文字(可选)']), wmPh: L(['e.g. CONFIDENTIAL', '例如:机密']),
       numLabel: L(['Add page numbers', '添加页码']),
