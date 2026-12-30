@@ -28,6 +28,10 @@ function num(d,k,dflt){var v=d[k];if(!v)return dflt;return Number(v.integerValue
     var durs=[1.25,1.7,0],ci=num(d,'curl',0);
     var data=JSON.stringify({pages:pages,ratio:num(d,'ratio',0.7)||0.7,theme:themes[num(d,'theme',0)]||themes[0],dur:durs[ci]!==undefined?durs[ci]:1.25,sound:true,title:'Flipbook'}).replace(/</g,'\\u003c');
     var html=TPL.replace('__DATA__',function(){return data});
+    var zh=/^zh/i.test(navigator.language||'');
+    var home=new URL('Main.dc.html',location.href).href;
+    var badge='<a href="'+home+'" target="_blank" rel="noopener" style="position:fixed;left:10px;top:10px;z-index:99;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.88);color:#3A2E22;font:600 11px/1.2 -apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 1px 6px rgba(0,0,0,.18)">'+(zh?'由 theFILE 制作':'Made with theFILE')+'</a>';
+    html=html.replace('</body>',function(){return badge+'</body>'});
     document.open();document.write(html);document.close();
   }catch(e){msg('Could not open this flipbook. Please check your connection and try again.','无法打开这本翻页书,请检查网络后重试。')}
 })();

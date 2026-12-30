@@ -242,6 +242,24 @@ button{font-family:inherit;cursor:pointer}
           <div role="status" style="margin-top:12px;font-size:15px;line-height:1.55;font-weight:700;color:var(--err,#A4472F)">{{shareErrMsg}}</div>
           <div style="margin-top:10px;font-size:12px;line-height:1.6;color:var(--sub,#75695C)">{{t.shareWarn}}</div>
           <div style="margin-top:6px;font-size:12px;line-height:1.6;color:var(--sub,#75695C)">{{fb.openHint}}</div>
+          <sc-if value="{{noAcct}}" hint-placeholder-val="{{false}}">
+            <div style="margin-top:6px;font-size:12px;line-height:1.6;color:var(--sub,#75695C)">{{myHintOut}}</div>
+          </sc-if>
+          <sc-if value="{{signedIn}}" hint-placeholder-val="{{false}}">
+            <button class="mg-in" onClick="{{toggleMine}}" style="margin-top:12px;min-height:44px;padding:0 18px;border:1px solid var(--line,#C9BDA3);border-radius:999px;background:transparent;color:var(--ink,#1D1B18);font-weight:600;font-size:13px">{{myBtn}}</button>
+            <sc-if value="{{myOpen}}" hint-placeholder-val="{{false}}">
+              <div style="margin-top:12px;padding:14px;border:1px solid var(--line,#E4DED3);border-radius:18px;background:var(--bg,#FAF9F7)">
+                <div style="font-size:12px;color:var(--sub,#6B5F54)">{{myStatus}}</div>
+                <sc-for list="{{myItems}}" as="it" hint-placeholder-count="2">
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line,#E4DED3)">
+                    <div style="flex:1 1 150px;min-width:0;font-size:12px;line-height:1.5"><b style="letter-spacing:0.06em">{{it.code}}</b><br><span style="color:var(--sub,#6B5F54)">{{it.info}}</span></div>
+                    <button class="mg-in" onClick="{{it.copy}}" style="min-height:38px;padding:0 14px;border:1px solid var(--line,#C9BDA3);border-radius:999px;background:transparent;color:var(--ink,#1D1B18);font-weight:600;font-size:12px">{{it.copyLabel}}</button>
+                    <button class="mg-in" onClick="{{it.del}}" style="min-height:38px;padding:0 14px;border:1px solid var(--err,#A4472F);border-radius:999px;background:transparent;color:var(--err,#A4472F);font-weight:600;font-size:12px">{{myDelLabel}}</button>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </sc-if>
           <sc-if value="{{hasShare}}" hint-placeholder-val="{{false}}">
             <div style="margin-top:14px;padding:18px;border:1px solid var(--line,#E4DED3);border-radius:18px;background:var(--bg,#FAF9F7)">
               <label for="pw-link" style="display:block;font-size:12px;font-weight:700">{{t.linkLabel}}</label>
@@ -915,9 +933,45 @@ class Component extends DCLogic {
       }
     } catch (e) {}
   }
-  _fs(path, method, body) {
+  async _owner() {
+    try {
+      const u = (this.state || {}).authUser;
+      if (!u || !u.rt) return null;
+      const t = await this._fb('', { grant_type: 'refresh_token', refresh_token: u.rt }, 'tok');
+      const p = JSON.parse(atob(t.id_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      const uid = p.user_id || p.sub;
+      return uid ? { tok: t.id_token, uid } : null;
+    } catch (e) { return null; }
+  }
+  async _loadMine() {
+    this.setState({ myBusy: true, myErr: '' });
+    try {
+      const o = await this._owner();
+      if (!o) throw new Error('auth');
+      const url = 'https://firestore.googleapis.com/v1/projects/thefile-61fbf/databases/(default)/documents:runQuery?key=AIzaSyDgu8mtzHRPZ6Sthky35pMhMP2PJJO3EHg';
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + o.tok }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'flipbooks' }], where: { fieldFilter: { field: { fieldPath: 'ownerUid' }, op: 'EQUAL', value: { stringValue: o.uid } } }, limit: 50 } }) });
+      if (!r.ok) throw new Error('http');
+      const rows = (await r.json()).filter((x) => x.document).map((x) => {
+        const f = x.document.fields || {};
+        return { code: x.document.name.split('/').pop(), np: Number((f.np && f.np.integerValue) || 0), exp: f.expireAt && f.expireAt.timestampValue ? Date.parse(f.expireAt.timestampValue) : 0, created: f.created && f.created.timestampValue ? Date.parse(f.created.timestampValue) : 0 };
+      }).filter((x) => x.exp > Date.now()).sort((a, b) => b.created - a.created);
+      this.setState({ myList: rows, myBusy: false });
+    } catch (e) { this.setState({ myBusy: false, myErr: 'load' }); }
+  }
+  async _delMine(code, np) {
+    this.setState({ myBusy: true, myErr: '' });
+    try {
+      const o = await this._owner();
+      if (!o) throw new Error('auth');
+      for (let i = 0; i < Math.min(60, np || 40); i++) { const r = await this._fs('flipbooks/' + code + '/pages/' + i, 'DELETE', undefined, o.tok); if (!r.ok && r.status !== 404) throw new Error('http ' + r.status); }
+      const r2 = await this._fs('flipbooks/' + code, 'DELETE', undefined, o.tok);
+      if (!r2.ok) throw new Error('http ' + r2.status);
+      this.setState({ myList: ((this.state || {}).myList || []).filter((x) => x.code !== code), myBusy: false });
+    } catch (e) { this.setState({ myBusy: false, myErr: 'del' }); }
+  }
+  _fs(path, method, body, tok) {
     const url = 'https://firestore.googleapis.com/v1/projects/thefile-61fbf/databases/(default)/documents/' + path + (path.indexOf('?') < 0 ? '?' : '&') + 'key=AIzaSyDgu8mtzHRPZ6Sthky35pMhMP2PJJO3EHg';
-    return fetch(url, { method: method || 'GET', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
+    return fetch(url, { method: method || 'GET', headers: (body || tok) ? Object.assign(body ? { 'Content-Type': 'application/json' } : {}, tok ? { Authorization: 'Bearer ' + tok } : {}) : undefined, body: body ? JSON.stringify(body) : undefined });
   }
   async _cleanup() {
     try {
@@ -2029,13 +2083,15 @@ class Component extends DCLogic {
         const ar = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(ar);
         const code = Array.from(ar).map((x) => (x % 36).toString(36)).join('');
         const exp = new Date(Date.now() + 15 * 86400000).toISOString();
+        const own = await this._owner();
+        const ownF = own ? { ownerUid: { stringValue: own.uid } } : {};
         stage = 'upload';
         let next = 0, done = 0;
         const worker = async () => {
           while (next < files.length) {
             const n = next++;
             const d = await toUrl(files[n]);
-            const r = await this._fs('flipbooks/' + code + '/pages?documentId=' + n, 'POST', { fields: { d: { stringValue: d }, expireAt: { timestampValue: exp } } });
+            const r = await this._fs('flipbooks/' + code + '/pages?documentId=' + n, 'POST', { fields: Object.assign({ d: { stringValue: d }, expireAt: { timestampValue: exp } }, ownF) }, own && own.tok);
             if (!r.ok) throw { code: 'http_' + r.status };
             done++; this.setState({ shareProg: Math.round(done / files.length * 100) });
           }
@@ -2046,7 +2102,7 @@ class Component extends DCLogic {
         const r2 = await this._fs('flipbooks?documentId=' + code, 'POST', { fields: {
           np: { integerValue: String(files.length) }, ratio: { doubleValue: this._ratio || 0.7 },
           theme: { integerValue: String(o['flip:0'] || 0) }, curl: { integerValue: String(o['flip:1'] || 0) },
-          created: { timestampValue: new Date().toISOString() }, expireAt: { timestampValue: exp } } });
+          created: { timestampValue: new Date().toISOString() }, expireAt: { timestampValue: exp }, ...ownF } }, own && own.tok);
         if (!r2.ok) throw { code: 'http_' + r2.status };
         this.setState({ shareBusy: false, shareCode: code });
         this._cleanup();
@@ -2630,6 +2686,19 @@ class Component extends DCLogic {
       hasShare: !!s.shareCode, shareCode: s.shareCode, shareLink: link,
       shareErrMsg: errTxt(s.shareErr) + (s.shareErr === 'share' && s.shareWhy ? ' (' + s.shareWhy + ')' : ''),
       selectAll: (e) => { try { e.target.select(); } catch (x) {} },
+      noAcct: !s.authUser, signedIn: !!s.authUser,
+      myHintOut: L(['Tip: sign in before creating a link, and you can delete your links yourself later. Links made without signing in can only expire on their own.', '提示:先登录再生成链接,之后就能自己删除分享链接;未登录生成的链接只能等它自动过期。']),
+      myOpen: !!s.myOpen, myBtn: (s.myOpen ? L(['Hide my shared links', '收起我的分享']) : L(['My shared links', '我的分享'])),
+      toggleMine: () => { const o = !(this.state || {}).myOpen; this.setState({ myOpen: o }); if (o) this._loadMine(); },
+      myStatus: s.myBusy ? L(['Working…', '处理中…']) : (s.myErr ? L(['Something went wrong. Please try again.', '出错了,请重试。']) : ((s.myList || []).length ? L(['Deleting removes the link and its pages from our server right away.', '删除后链接和页面会立即从服务器移除。']) : L(['No active shared links yet. (Only links made while signed in appear here.)', '暂无有效的分享链接。(只显示登录状态下生成的链接。)']))),
+      myDelLabel: L(['Delete', '删除']),
+      myItems: (s.myList || []).map((x) => ({
+        code: x.code,
+        info: (x.np || '?') + L([' pages · expires ', ' 页 · 到期 ']) + new Date(x.exp).toLocaleDateString(),
+        copyLabel: (s.myCopied === x.code) ? L(['Copied', '已复制']) : L(['Copy link', '复制链接']),
+        copy: () => { const u = (/claude\.ai/.test(window.location.host) ? 'https://claude.ai/artifact/DQC7yXQ2ftJF4xCZaao9iJ?book=' : window.location.origin + window.location.pathname.replace(/[^\/]*$/, '') + 'book.html?id=') + x.code; try { navigator.clipboard.writeText(u).catch(() => {}); } catch (e) {} this.setState({ myCopied: x.code }); },
+        del: () => { if (s.myBusy) return; let ok = true; try { ok = window.confirm(L(['Delete this shared link now? People with the link will no longer be able to open it.', '现在删除这个分享链接?拿到链接的人将无法再打开。'])); } catch (e) {} if (ok) this._delMine(x.code, x.np); }
+      })),
       isFlipTool: isFlip, codeIn: s.codeIn, onCode: (e) => this.setState({ codeIn: e.target.value }), openCode,
       fb, isFlip: isFlip && s.phase === 2 && nl > 0,
       t, accent,
