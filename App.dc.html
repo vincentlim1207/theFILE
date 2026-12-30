@@ -71,6 +71,8 @@ button{font-family:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){[style*="shade"],[style*="lift"],[style*="cast"]{animation:none!important}.mg-in,.mg-ic,.dk,.dk-s,.pop{transition:none!important;animation:none!important}}
 @media(max-width:760px){.navhome{display:none!important}}
 @media(max-width:640px){header{padding:8px 10px!important}header>div{justify-content:center!important;border-radius:24px!important;padding:6px 8px!important;gap:0!important}header>div>a{min-height:34px!important;justify-content:center}header .navact{margin-left:0!important;width:100%;justify-content:center!important;gap:6px!important;flex-wrap:nowrap!important}header .navact [role=group] button{width:auto!important;min-width:32px!important;min-height:32px!important;padding:0 8px!important}header .navact>button{min-height:34px!important;padding:0 12px 0 4px!important;font-size:12px!important}header .navact>button:not(:has(span)){padding:0 14px!important}}
+@media(hover:none){.dkhint{display:none!important}}
+@media(max-width:640px){.dkcard{padding:36px 12px 18px!important;margin-top:20px!important}.dkrow{gap:8px!important;flex-wrap:nowrap!important}.dkrow .dk{width:46px!important;height:46px!important;border-radius:14px!important}.dkrow .dk svg{width:22px;height:22px}}
 .ed-tb{top:88px!important}@media(max-width:640px){header{position:relative!important}.ed-tb{top:6px!important;max-height:30vh!important;padding:8px 10px!important}}
 
 </style>
@@ -105,8 +107,8 @@ button{font-family:inherit;cursor:pointer}
   <h1 style="margin:12px 0 0;max-width:720px;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:clamp(22px,3.4vw,36px);line-height:1.2;letter-spacing:{{ls}}">{{t.title}}</h1>
 
   <!-- tool dock -->
-  <div style="margin-top:28px;padding:68px 24px 24px;border:1px solid var(--line,#E8E3DA);border-radius:28px;background:var(--card,#FFFFFF);text-align:center">
-    <div role="group" aria-label="{{t.tools}}" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:14px">
+  <div class="dkcard" style="margin-top:28px;padding:68px 24px 24px;border:1px solid var(--line,#E8E3DA);border-radius:28px;background:var(--card,#FFFFFF);text-align:center">
+    <div class="dkrow" role="group" aria-label="{{t.tools}}" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:14px">
       <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="5">
         <button class="dk" data-tip="{{tab.label}}" aria-label="{{tab.label}}" aria-pressed="{{tab.on}}" onClick="{{tab.pick}}" style="display:flex;align-items:center;justify-content:center;width:64px;height:64px;border:1px solid {{tab.border}};border-radius:18px;background:{{tab.bg}};color:{{tab.fg}};box-shadow:{{tab.shadow}}">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tab.icon}}"/></svg>
@@ -119,7 +121,7 @@ button{font-family:inherit;cursor:pointer}
       </sc-for>
     </div>
     <div role="status" style="margin-top:12px;font-size:14px;font-weight:700">{{catName}}</div>
-    <div style="margin-top:6px;font-size:12px;color:var(--sub,#6B5F54)">{{t.dockHint}}</div>
+    <div class="dkhint" style="margin-top:6px;font-size:12px;color:var(--sub,#6B5F54)">{{t.dockHint}}</div>
     <sc-if value="{{fv.canStar}}" hint-placeholder-val="{{false}}">
       <button class="dk-s" onClick="{{fv.toggle}}" aria-pressed="{{fv.on}}" style="display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-top:14px;padding:0 16px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:transparent;color:var(--ink,#1D1B18);font-size:13px;font-weight:600;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" stroke="var(--brand-b,#B07F5C)" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="fill:{{fv.fill}}"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>{{fv.label}}</button>
     </sc-if>
@@ -614,7 +616,7 @@ button{font-family:inherit;cursor:pointer}
             <span role="status" style="min-width:52px;text-align:center;font-size:13px;font-weight:700;color:var(--ink,#1D1B18)">{{ed.zPct}}</span>
             <button class="dk-s" onClick="{{ed.zIn}}" aria-label="{{t.zoomIn}}" title="{{t.zoomIn}}" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--line,#E4DED3);border-radius:50%;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font-size:18px;font-weight:700;cursor:pointer;opacity:{{ed.zInO}}">+</button>
             <button class="dk-s" onClick="{{ed.zReset}}" style="min-height:40px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:transparent;color:var(--ink,#1D1B18);font-size:12px;font-weight:600;cursor:pointer;opacity:{{ed.zResetO}}">{{t.zoomReset}}</button>
-            <span style="flex-basis:100%;text-align:center;font-size:12px;color:var(--sub,#6B5F54)">{{t.zoomHint}}</span>
+            <span class="dkhint" style="flex-basis:100%;text-align:center;font-size:12px;color:var(--sub,#6B5F54)">{{t.zoomHint}}</span>
             <sc-if value="{{ed.hasRuns}}" hint-placeholder-val="{{false}}"><span style="flex-basis:100%;text-align:center;font-size:12px;font-weight:700;color:var(--olive-t,#5A6B47)">{{ed.runHint}}</span></sc-if>
           </div>
           <div data-zoom-scroll="1" style="overflow:{{ed.zov}};max-height:{{ed.zmax}};padding-bottom:{{ed.zpad}}">
