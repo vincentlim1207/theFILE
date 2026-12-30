@@ -2104,7 +2104,8 @@ class Component extends DCLogic {
           theme: { integerValue: String(o['flip:0'] || 0) }, curl: { integerValue: String(o['flip:1'] || 0) },
           created: { timestampValue: new Date().toISOString() }, expireAt: { timestampValue: exp }, ...ownF } }, own && own.tok);
         if (!r2.ok) throw { code: 'http_' + r2.status };
-        this.setState({ shareBusy: false, shareCode: code });
+        this.setState({ shareBusy: false, shareCode: code, ...(own ? { myOpen: true } : {}) });
+        if (own) this._loadMine();
         this._cleanup();
       } catch (e) {
         this.setState({ shareBusy: false, shareErr: (e && e.code === 'too_big') ? 'big' : 'share', shareWhy: stage + ' / ' + ((e && (e.code || e.message)) || 'unknown') });
