@@ -1197,7 +1197,7 @@ class Component extends DCLogic {
     };
     const buildBook = async (files) => {
       const pages = [];
-      for (const f of files.slice(0, 40)) pages.push(await small(f));
+      for (const f of files.slice(0, 40)) pages.push(await small(f, 1600));
       const leaves = [];
       for (let i = 0; i < pages.length; i += 2) leaves.push({ front: pages[i].url, back: pages[i + 1] ? pages[i + 1].url : '' });
       this._leaves = leaves; this._np = pages.length; this._blobs = pages.map((x) => x.blob);
@@ -1992,10 +1992,10 @@ class Component extends DCLogic {
         const toUrl = (b) => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); });
         const shrink = async (b) => {
           let cur = b, q = 0.8, sc = 1;
-          for (let t = 0; t < 5 && cur.size > 600000; t++) {
+          for (let t = 0; t < 8 && cur.size > 680000; t++) {
             const u = URL.createObjectURL(cur);
             const im = await new Promise((res, rej) => { const x = new Image(); x.onload = () => res(x); x.onerror = rej; x.src = u; });
-            sc *= 0.8; q = Math.max(0.55, q - 0.05);
+            sc *= 0.88; q = Math.max(0.6, q - 0.05);
             const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * sc); c.height = Math.round(im.naturalHeight * sc);
             const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
             URL.revokeObjectURL(u);
@@ -2007,7 +2007,7 @@ class Component extends DCLogic {
         const files = [];
         let total = 0;
         for (const b of this._blobs.slice(0, 40)) { const sb = await shrink(b); total += sb.size; files.push(sb); }
-        if (total > 14 * 1024 * 1024) throw { code: 'too_big' };
+        if (total > 24 * 1024 * 1024) throw { code: 'too_big' };
         const ar = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(ar);
         const code = Array.from(ar).map((x) => (x % 36).toString(36)).join('');
         const exp = new Date(Date.now() + 7 * 86400000).toISOString();
