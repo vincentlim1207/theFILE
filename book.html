@@ -16,11 +16,11 @@ function num(d,k,dflt){var v=d[k];if(!v)return dflt;return Number(v.integerValue
   try{
     msg('Loading flipbook…','正在加载翻页书…');
     var r=await fs('flipbooks/'+code);
-    if(r.status===404||r.status===403){msg('This flipbook was not found. It may have expired (links last 7 days).','找不到这本翻页书。链接可能已过期(有效期 7 天)。');return}
+    if(r.status===404||r.status===403){msg('This flipbook was not found. It may have expired (links last 15 days).','找不到这本翻页书。链接可能已过期(有效期 15 天)。');return}
     if(!r.ok)throw new Error('http '+r.status);
     var d=(await r.json()).fields||{};
     var exp=d.expireAt&&d.expireAt.timestampValue?Date.parse(d.expireAt.timestampValue):0;
-    if(exp&&exp<Date.now()){msg('This link has expired (links last 7 days).','这个链接已过期(有效期 7 天)。');return}
+    if(exp&&exp<Date.now()){msg('This link has expired (links last 15 days).','这个链接已过期(有效期 15 天)。');return}
     var np=Math.max(1,Math.min(60,num(d,'np',0))),pages=new Array(np),next=0,done=0;
     async function worker(){while(next<np){var n=next++;var pr=await fs('flipbooks/'+code+'/pages/'+n);if(!pr.ok)throw new Error('page '+n);var pj=await pr.json();var u=pj.fields&&pj.fields.d?pj.fields.d.stringValue:'';if(!/^data:image\/jpeg;base64,/.test(u))throw new Error('bad page');pages[n]=u;done++;msg('Loading pages '+done+' / '+np,'正在加载页面 '+done+' / '+np)}}
     await Promise.all([worker(),worker(),worker(),worker()]);
