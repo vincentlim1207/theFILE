@@ -231,14 +231,15 @@ button{font-family:inherit;cursor:pointer}
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
                 {{exportLabel}}
               </button>
-            <button class="mg-in" onClick="{{share}}" style="flex:1 1 200px;display:none;align-items:center;justify-content:center;gap:10px;min-height:52px;border:0;border-radius:999px;background:{{accent}};color:#FFFFFF;font-weight:600;font-size:13px;opacity:{{shareO}}">
+            <button class="mg-in" onClick="{{share}}" style="flex:1 1 200px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border:0;border-radius:999px;background:{{accent}};color:#FFFFFF;font-weight:600;font-size:13px;opacity:{{shareO}}">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>
                 {{shareLabel}}
               </button>
             <button class="mg-in" onClick="{{reset}}" style="flex:1 1 140px;min-height:52px;border:1px solid var(--line,#C9BDA3);border-radius:999px;background:transparent;color:var(--ink,#1D1B18);font-weight:600;font-size:13px">{{t.again}}</button>
           </div>
           <div role="status" style="margin-top:12px;font-size:15px;line-height:1.55;font-weight:700;color:var(--err,#A4472F)">{{shareErrMsg}}</div>
-          <div style="margin-top:10px;font-size:12px;line-height:1.6;color:var(--sub,#75695C)">{{fb.openHint}}</div>
+          <div style="margin-top:10px;font-size:12px;line-height:1.6;color:var(--sub,#75695C)">{{t.shareWarn}}</div>
+          <div style="margin-top:6px;font-size:12px;line-height:1.6;color:var(--sub,#75695C)">{{fb.openHint}}</div>
           <sc-if value="{{hasShare}}" hint-placeholder-val="{{false}}">
             <div style="margin-top:14px;padding:18px;border:1px solid var(--line,#E4DED3);border-radius:18px;background:var(--bg,#FAF9F7)">
               <label for="pw-link" style="display:block;font-size:12px;font-weight:700">{{t.linkLabel}}</label>
@@ -912,21 +913,42 @@ class Component extends DCLogic {
       }
     } catch (e) {}
   }
+  _fs(path, method, body) {
+    const url = 'https://firestore.googleapis.com/v1/projects/thefile-61fbf/databases/(default)/documents/' + path + (path.indexOf('?') < 0 ? '?' : '&') + 'key=AIzaSyDgu8mtzHRPZ6Sthky35pMhMP2PJJO3EHg';
+    return fetch(url, { method: method || 'GET', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
+  }
   async openBook(code) {
     try {
-      const db = await window.claude.use('db');
-      if (!db) throw new Error('na');
-      const snap = await db.doc('flipbooks/' + code).get();
-      if (!snap.exists) { this.setState({ tool: 'flip', openErr: 'nf' }); return; }
-      const d = snap.data();
-      const urls = (d.assets || []).map((id) => '/_blob/' + id);
+      code = String(code || '').replace(/[^A-Za-z0-9]/g, '');
+      const r = await this._fs('flipbooks/' + code);
+      if (r.status === 404 || r.status === 403) { this.setState({ tool: 'flip', openErr: 'nf' }); return; }
+      if (!r.ok) throw new Error('http ' + r.status);
+      const d = (await r.json()).fields || {};
+      const num = (k, dflt) => { const v = d[k]; if (!v) return dflt; return Number(v.integerValue !== undefined ? v.integerValue : v.doubleValue); };
+      const exp = d.expireAt && d.expireAt.timestampValue ? Date.parse(d.expireAt.timestampValue) : 0;
+      if (exp && exp < Date.now()) { this.setState({ tool: 'flip', openErr: 'nf' }); return; }
+      const np = Math.max(1, Math.min(60, num('np', 0)));
+      this.setState({ tool: 'flip', openErr: '', loadingBook: true });
+      const urls = new Array(np);
+      let next = 0;
+      const worker = async () => {
+        while (next < np) {
+          const n = next++;
+          const pr = await this._fs('flipbooks/' + code + '/pages/' + n);
+          if (!pr.ok) throw new Error('page ' + n);
+          const pj = await pr.json();
+          urls[n] = pj.fields && pj.fields.d ? pj.fields.d.stringValue : '';
+          if (!/^data:image\/jpeg;base64,/.test(urls[n])) throw new Error('bad page');
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
       const leaves = [];
-      for (let i = 0; i < urls.length; i += 2) leaves.push({ front: urls[i], back: urls[i + 1] || '' });
-      this._leaves = leaves; this._np = urls.length; this._ratio = d.ratio || 0.7; this._blobs = null;
-      const o = Object.assign({}, (this.state || {}).opts || {}, { 'flip:0': d.theme || 0, 'flip:1': d.curl || 0 });
-      this.setState({ tool: 'flip', phase: 2, fb: 0, last: -1, cnt: 0, opts: o, sharedView: true, openErr: '', shareCode: '', shareErr: '' });
+      for (let k = 0; k < urls.length; k += 2) leaves.push({ front: urls[k], back: urls[k + 1] || '' });
+      this._leaves = leaves; this._np = urls.length; this._ratio = num('ratio', 0.7) || 0.7; this._blobs = null;
+      const o = Object.assign({}, (this.state || {}).opts || {}, { 'flip:0': num('theme', 0), 'flip:1': num('curl', 0) });
+      this.setState({ tool: 'flip', phase: 2, fb: 0, last: -1, cnt: 0, opts: o, sharedView: true, loadingBook: false, openErr: '', shareCode: '', shareErr: '' });
     } catch (e) {
-      this.setState({ tool: 'flip', openErr: 'open' });
+      this.setState({ tool: 'flip', openErr: 'open', loadingBook: false });
     }
   }
   setZoom(z, cx, cy) {
@@ -1070,16 +1092,16 @@ class Component extends DCLogic {
         chooseFiles: 'Choose Files', dragHint: 'or drag & drop here',
         working: 'Working…', localNote: 'Processing in your browser. Nothing is uploaded.',
         doneMeta: 'Done in 1.8 s · processed in your browser', again: 'Do another',
-        dockHint: 'Hover to enlarge', zoomHint: 'Scroll over the page to zoom', zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomReset: 'Reset zoom', favTitle: 'Favorites', favAdd: 'Add this tool to favorites', favRemove: 'Remove from favorites', options: 'Options', privacyH: 'Private by design', privacyP: 'Your files stay on your device and are never uploaded.',
-        backHome: 'Back to home', demo: 'Preview only — this tool is not connected yet. JPG to PDF works for real.', errNone: 'Please choose at least one image.', errFail: 'Could not process these files. Try JPG or PNG images.', metaReal: (n, kb) => n + (n === 1 ? ' page' : ' pages') + ' · ' + kb + ' KB · made in your browser', saveFail: 'Download was not saved.', share: 'Create share link', edOpen: 'Open your PDF', edOpenSub: 'Choose a PDF to edit. Each page opens as a picture, so you can add text on top of it but not change the original text (cover it with a colour block and type over it instead). You can also start from a blank page.', errNonePdf: 'Please choose a PDF file.', errPdfNoImg: 'No pages could be read from this PDF. It may be protected, damaged, or the PDF reader could not load (check your connection).', edChoose: 'Choose PDF', edEmpty: 'Your pages will appear here after you choose images. Then add text and drag it into place.', edPanel: 'TEXT EDITOR', edHelp: 'Add a text box, then drag it on the page. Use a cover colour to hide the original text underneath.', selTitle: 'Select a text box', editTitle: 'Edit this text', sizePt: 'Size (pt)', colorT: 'Text colour', coverL: 'Cover colour', noCover: 'None', coverHelp: 'Paints a box behind the text so it can cover what is on the page.', noFile: 'No pages yet', nPages: (n) => n + (n === 1 ? ' page loaded' : ' pages loaded'), exportPdf: 'Export edited PDF', cvTitle: 'Convert files', cvLocal: 'Files are processed locally', cvDrop: 'Drop images or PDFs here', cvHint: 'JPG, PNG, WebP, PDF supported · add as many as you like', cvChoose: 'Choose images', cvTo: 'Convert to', cvMore: 'More settings', cvQ: 'Quality', cvMax: 'Longest side', cvBg: 'Background (for JPG and PDF)', cvOrig: 'Original', cvStart: 'Add images to start', cvGo: (n) => 'Convert ' + n + (n === 1 ? ' image' : ' images'), cvBusy: 'Converting…', cvDone: 'Done', cvAll: 'Download all (ZIP)', cvMoreBtn: 'Convert more', cvDl: 'Download', cvRm: 'Remove', cvClear: 'Clear all', cvFail: 'Some files could not be converted. Try JPG or PNG images.', cvWebp: 'This browser cannot create WebP files. Choose another format.', cvFiles: (n) => n + (n === 1 ? ' file' : ' files'), cvF1: 'No sign-up', cvF2: 'Batch processing', cvF3: 'Converted in your browser', cvPdf: 'All images are combined into one PDF.', kzEyebrow: 'PDF COMPRESS', kzTitle: 'Compress files', kzChoose: 'Choose PDF or image', kzDesc: 'Make pictures and picture-based PDFs smaller without changing how they look.', kzLv: ['Light', 'Recommended', 'Strong'], kzLvSub: ['Almost no quality loss', 'Balanced size and quality', 'Smallest file'], kzLevel: 'Compression level', kzGo: 'Compress', kzNote: 'Pictures keep their original format, size and colours (PNG stays PNG). Picture-based PDFs (scans, photos) keep their original pictures. Text-based PDFs are rebuilt from page pictures, so their text can no longer be selected or searched.', kzNoImg: 'This file could not be compressed. It may be damaged, password-protected or too large for your browser.', kzDone: 'Compression finished', kzBefore: 'Before', kzAfter: 'After', kzSaved: (p) => (p > 0 ? 'Saved ' + p + '%' : 'No smaller than the original'), kzSame: 'This file is already small. Try a stronger level.', kzDl: 'Download compressed file', pfEyebrow: 'PDF IMAGE EXPORT', pfTitle: 'Export PDF pages as photos', pfDesc: 'Pulls the pictures out of a PDF and saves each one as a JPG or PNG.', pfLocal: 'Processed locally', pfChoose: 'Choose PDF file', pfNone: 'No file chosen', pfFmt: 'Format', pfRes: 'Size', pfQ: 'Quality', pfGo: 'Convert pages', pfGoNone: 'Choose a PDF to start', pfOrig: 'Original', pfNote: 'Works with any PDF. Pages are exported as pictures. Text and design PDFs are loaded with a PDF reader that needs an internet connection the first time.', pfNoImg: 'No exportable pictures were found. This PDF is probably text-based, which is not supported yet.', pfNotPdf: 'Please choose a PDF file.', pfCount: (n) => 'Found ' + n + (n === 1 ? ' picture' : ' pictures'), pfTag: 'Scanned PDFs', pfTagC: 'PDF & images', soonTag: 'Coming soon', soonGo: 'Open Image Converter', menuNote: 'Image Converter turns JPG, PNG and WebP into each other, or into one PDF. Word, PowerPoint, Excel, HTML and PDF/A conversions, plus merge, are not available yet. PDF compression and PDF to JPG currently work for picture-based PDFs such as scans. PDF to JPG currently works for picture-based PDFs such as scans.', addText: 'Add text', delText: 'Delete text', blank: 'Start with a blank page', orBlank: 'No file?', textL: 'Text', fontL: 'Font', sizeL: 'Size', colorL: 'Colour', boldL: 'Bold', italicL: 'Italic', selHint: 'Add a text box, then drag it on the page to place it.', pageW: (a, b) => 'Page ' + a + ' of ' + b, newText: 'Your text', saveNote: 'The saved PDF is flattened: text becomes part of the page image.', prevP: 'Previous page', nextP: 'Next page', sharing: 'Saving…', linkLabel: 'Share this link', codeLabel: 'Share code:', shareNote: 'Only people who can open this page can view the flipbook. Share the page with them first. If the link opens the home page, go to Flipbook PDF and paste the code.', haveCode: 'Have a share code?', codePh: 'Paste code', open: 'Open', eNf: 'No flipbook found for that code.', eShare: 'Could not create the share link. Only editors of this page can share.', eOpen: 'Could not open that flipbook.'
+        dockHint: 'Hover to enlarge', zoomHint: 'Scroll over the page to zoom', zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomReset: 'Reset zoom', favTitle: 'Favorites', favAdd: 'Add this tool to favorites', favRemove: 'Remove from favorites', options: 'Options', privacyH: 'Private by design', privacyP: 'Your files stay on your device and are not uploaded. The only exception is the optional flipbook share link.',
+        backHome: 'Back to home', demo: 'Preview only — this tool is not connected yet. JPG to PDF works for real.', errNone: 'Please choose at least one image.', errFail: 'Could not process these files. Try JPG or PNG images.', metaReal: (n, kb) => n + (n === 1 ? ' page' : ' pages') + ' · ' + kb + ' KB · made in your browser', saveFail: 'Download was not saved.', share: 'Create share link', edOpen: 'Open your PDF', edOpenSub: 'Choose a PDF to edit. Each page opens as a picture, so you can add text on top of it but not change the original text (cover it with a colour block and type over it instead). You can also start from a blank page.', errNonePdf: 'Please choose a PDF file.', errPdfNoImg: 'No pages could be read from this PDF. It may be protected, damaged, or the PDF reader could not load (check your connection).', edChoose: 'Choose PDF', edEmpty: 'Your pages will appear here after you choose images. Then add text and drag it into place.', edPanel: 'TEXT EDITOR', edHelp: 'Add a text box, then drag it on the page. Use a cover colour to hide the original text underneath.', selTitle: 'Select a text box', editTitle: 'Edit this text', sizePt: 'Size (pt)', colorT: 'Text colour', coverL: 'Cover colour', noCover: 'None', coverHelp: 'Paints a box behind the text so it can cover what is on the page.', noFile: 'No pages yet', nPages: (n) => n + (n === 1 ? ' page loaded' : ' pages loaded'), exportPdf: 'Export edited PDF', cvTitle: 'Convert files', cvLocal: 'Files are processed locally', cvDrop: 'Drop images or PDFs here', cvHint: 'JPG, PNG, WebP, PDF supported · add as many as you like', cvChoose: 'Choose images', cvTo: 'Convert to', cvMore: 'More settings', cvQ: 'Quality', cvMax: 'Longest side', cvBg: 'Background (for JPG and PDF)', cvOrig: 'Original', cvStart: 'Add images to start', cvGo: (n) => 'Convert ' + n + (n === 1 ? ' image' : ' images'), cvBusy: 'Converting…', cvDone: 'Done', cvAll: 'Download all (ZIP)', cvMoreBtn: 'Convert more', cvDl: 'Download', cvRm: 'Remove', cvClear: 'Clear all', cvFail: 'Some files could not be converted. Try JPG or PNG images.', cvWebp: 'This browser cannot create WebP files. Choose another format.', cvFiles: (n) => n + (n === 1 ? ' file' : ' files'), cvF1: 'No sign-up', cvF2: 'Batch processing', cvF3: 'Converted in your browser', cvPdf: 'All images are combined into one PDF.', kzEyebrow: 'PDF COMPRESS', kzTitle: 'Compress files', kzChoose: 'Choose PDF or image', kzDesc: 'Make pictures and picture-based PDFs smaller without changing how they look.', kzLv: ['Light', 'Recommended', 'Strong'], kzLvSub: ['Almost no quality loss', 'Balanced size and quality', 'Smallest file'], kzLevel: 'Compression level', kzGo: 'Compress', kzNote: 'Pictures keep their original format, size and colours (PNG stays PNG). Picture-based PDFs (scans, photos) keep their original pictures. Text-based PDFs are rebuilt from page pictures, so their text can no longer be selected or searched.', kzNoImg: 'This file could not be compressed. It may be damaged, password-protected or too large for your browser.', kzDone: 'Compression finished', kzBefore: 'Before', kzAfter: 'After', kzSaved: (p) => (p > 0 ? 'Saved ' + p + '%' : 'No smaller than the original'), kzSame: 'This file is already small. Try a stronger level.', kzDl: 'Download compressed file', pfEyebrow: 'PDF IMAGE EXPORT', pfTitle: 'Export PDF pages as photos', pfDesc: 'Pulls the pictures out of a PDF and saves each one as a JPG or PNG.', pfLocal: 'Processed locally', pfChoose: 'Choose PDF file', pfNone: 'No file chosen', pfFmt: 'Format', pfRes: 'Size', pfQ: 'Quality', pfGo: 'Convert pages', pfGoNone: 'Choose a PDF to start', pfOrig: 'Original', pfNote: 'Works with any PDF. Pages are exported as pictures. Text and design PDFs are loaded with a PDF reader that needs an internet connection the first time.', pfNoImg: 'No exportable pictures were found. This PDF is probably text-based, which is not supported yet.', pfNotPdf: 'Please choose a PDF file.', pfCount: (n) => 'Found ' + n + (n === 1 ? ' picture' : ' pictures'), pfTag: 'Scanned PDFs', pfTagC: 'PDF & images', soonTag: 'Coming soon', soonGo: 'Open Image Converter', menuNote: 'Image Converter turns JPG, PNG and WebP into each other, or into one PDF. Word, PowerPoint, Excel, HTML and PDF/A conversions, plus merge, are not available yet. PDF compression and PDF to JPG currently work for picture-based PDFs such as scans. PDF to JPG currently works for picture-based PDFs such as scans.', addText: 'Add text', delText: 'Delete text', blank: 'Start with a blank page', orBlank: 'No file?', textL: 'Text', fontL: 'Font', sizeL: 'Size', colorL: 'Colour', boldL: 'Bold', italicL: 'Italic', selHint: 'Add a text box, then drag it on the page to place it.', pageW: (a, b) => 'Page ' + a + ' of ' + b, newText: 'Your text', saveNote: 'The saved PDF is flattened: text becomes part of the page image.', prevP: 'Previous page', nextP: 'Next page', sharing: 'Uploading…', eBig: 'These pages are too large to share. Try fewer or smaller images.', shareWarn: 'Create share link uploads your flipbook pages to our server and gives you a public link — anyone with the link can view it. It is deleted automatically after 7 days. Everything else on this site stays in your browser.', linkLabel: 'Share this link', codeLabel: 'Share code:', shareNote: 'Send this link on WhatsApp or anywhere — it opens in the phone browser and can be flipped by hand. It expires in 7 days.', haveCode: 'Have a share code?', codePh: 'Paste code', open: 'Open', eNf: 'No flipbook found for that code.', eShare: 'Could not create the share link. Please try again later.', eOpen: 'Could not open that flipbook.'
       },
       zh: {
         brand: 'theFILE', home: '首页', guest: '访客', eyebrow: '工作台', title: '选择工具,然后拖入文件。', tools: '工具',
         chooseFiles: '选择文件', dragHint: '或拖放到此处',
         working: '处理中…', localNote: '在浏览器内处理,不会上传任何文件。',
         doneMeta: '用时 1.8 秒 · 在浏览器内处理', again: '再来一次',
-        dockHint: '悬停放大', zoomHint: '在页面上滚动滑鼠滚轮即可缩放', zoomIn: '放大', zoomOut: '缩小', zoomReset: '还原大小', favTitle: '我的收藏', favAdd: '把这个工具加入收藏', favRemove: '取消收藏', options: '选项', privacyH: '隐私优先', privacyP: '文件留在你的设备上,不会被上传。',
-        backHome: '返回首页', demo: '仅为演示 — 该工具尚未接通。目前 JPG 转 PDF 可真实使用。', errNone: '请至少选择一张图片。', errFail: '这些文件无法处理,请使用 JPG 或 PNG 图片。', metaReal: (n, kb) => n + ' 页 · ' + kb + ' KB · 在浏览器内生成', saveFail: '文件未保存。', share: '生成分享链接', edOpen: '打开你的 PDF', edOpenSub: '选择要编辑的 PDF。每一页会变成一张图片,你可以在上面添加文字,但不能直接修改原来的文字(可以用色块盖住,再在上面写新文字)。也可以从空白页开始。', errNonePdf: '请选择一个 PDF 文件。', errPdfNoImg: '无法从这个 PDF 读取页面。可能文件有密码或已损坏,或 PDF 读取组件没能加载(请检查网络)。', edChoose: '选择 PDF', edEmpty: '选择图片后,页面会显示在这里。然后添加文字,拖动到合适位置。', edPanel: '文字编辑', edHelp: '先添加文字框,再在页面上拖动。用「覆盖底色」可以盖住下面的原有文字。', selTitle: '选择一段文字', editTitle: '编辑这段文字', sizePt: '文字大小(pt)', colorT: '文字颜色', coverL: '覆盖底色', noCover: '无', coverHelp: '在文字后面铺一块底色,可以盖住页面上原来的内容。', noFile: '尚未选择页面', nPages: (n) => '已载入 ' + n + ' 页', exportPdf: '导出修改后的 PDF', cvTitle: '文件转换', cvLocal: '文件在本地处理', cvDrop: '把图片或 PDF 拖到这里', cvHint: '支持 JPG、PNG、WebP、PDF · 可一次添加多张', cvChoose: '选择图片', cvTo: '转换为', cvMore: '更多设置', cvQ: '画质', cvMax: '最长边', cvBg: '背景色(用于 JPG 和 PDF)', cvOrig: '原始大小', cvStart: '添加图片以开始', cvGo: (n) => '转换 ' + n + ' 张图片', cvBusy: '转换中…', cvDone: '转换完成', cvAll: '全部下载(ZIP)', cvMoreBtn: '再转换一批', cvDl: '下载', cvRm: '移除', cvClear: '清空', cvFail: '部分文件无法转换,请使用 JPG 或 PNG 图片。', cvWebp: '这个浏览器无法生成 WebP 文件,请选择其他格式。', cvFiles: (n) => n + ' 个文件', cvF1: '无需注册', cvF2: '批量处理', cvF3: '浏览器本地转换', cvPdf: '所有图片会合并成一份 PDF。', kzEyebrow: 'PDF COMPRESS', kzTitle: '压缩文件', kzChoose: '选择 PDF 或图片', kzDesc: '在不改变外观的前提下,让图片和以图片为主的 PDF 变小。', kzLv: ['轻度', '推荐', '强力'], kzLvSub: ['画质几乎不变', '体积与画质平衡', '体积最小'], kzLevel: '压缩程度', kzGo: '开始压缩', kzNote: '图片会保持原来的格式、尺寸和颜色(PNG 仍是 PNG)。以图片为主的 PDF(扫描件、照片)会保留原图;以文字为主的 PDF 会改为按页面图片重新生成,因此文字将无法再选取或搜索。', kzNoImg: '这个文件无法压缩。它可能已损坏、有密码保护,或对浏览器来说太大。', kzDone: '压缩完成', kzBefore: '压缩前', kzAfter: '压缩后', kzSaved: (p) => (p > 0 ? '节省 ' + p + '%' : '没有比原文件更小'), kzSame: '这个文件已经很小了,可以试试更强的压缩程度。', kzDl: '下载压缩后的文件', pfEyebrow: 'PDF IMAGE EXPORT', pfTitle: '将 PDF 页面转换为照片', pfDesc: '把 PDF 里的图片取出来,每张单独保存为 JPG 或 PNG。', pfLocal: '本机处理', pfChoose: '选择 PDF 文件', pfNone: '尚未选择文件', pfFmt: '格式', pfRes: '清晰度', pfQ: '画质', pfGo: '转换页面', pfGoNone: '先选择一个 PDF', pfOrig: '原始', pfNote: '适用于任何 PDF,每一页会导出为图片。文字或设计类 PDF 由 PDF 读取组件处理,首次使用需要联网。', pfNoImg: '没有找到可导出的图片。这个 PDF 可能以文字为主,暂时还不支持。', pfNotPdf: '请选择 PDF 文件。', pfCount: (n) => '找到 ' + n + ' 张图片', pfTag: '图片型 PDF', pfTagC: 'PDF 与图片', soonTag: '暂未开放', soonGo: '打开图片转换', menuNote: '「图片转换」可以在 JPG、PNG、WebP 之间转换,也可以把多张图片合成一份 PDF。Word、PowerPoint、Excel、HTML 与 PDF/A 转换,以及合并,暂未开放。PDF 转 JPG 与压缩 PDF 目前适用于扫描件这类以图片为主的 PDF。', addText: '添加文字', delText: '删除文字', blank: '从空白页开始', orBlank: '没有文件?', textL: '文字内容', fontL: '字体', sizeL: '大小', colorL: '颜色', boldL: '粗体', italicL: '斜体', selHint: '先添加文字框,再在页面上拖动它来摆放位置。', pageW: (a, b) => '第 ' + a + ' 页 / 共 ' + b + ' 页', newText: '在这里输入文字', saveNote: '保存的 PDF 是扁平化的:文字会成为页面图片的一部分。', prevP: '上一页', nextP: '下一页', sharing: '保存中…', linkLabel: '分享这个链接', codeLabel: '分享码:', shareNote: '只有能打开这个页面的人才能查看翻页书,请先把页面分享给对方。如果链接打开的是首页,请进入翻页 PDF,粘贴分享码即可。', haveCode: '有分享码?', codePh: '粘贴分享码', open: '打开', eNf: '找不到这个分享码对应的翻页书。', eShare: '无法生成分享链接。只有页面的编辑者可以分享。', eOpen: '无法打开这本翻页书。'
+        dockHint: '悬停放大', zoomHint: '在页面上滚动滑鼠滚轮即可缩放', zoomIn: '放大', zoomOut: '缩小', zoomReset: '还原大小', favTitle: '我的收藏', favAdd: '把这个工具加入收藏', favRemove: '取消收藏', options: '选项', privacyH: '隐私优先', privacyP: '文件留在你的设备上,不会被上传。唯一的例外是可选的翻页书分享链接。',
+        backHome: '返回首页', demo: '仅为演示 — 该工具尚未接通。目前 JPG 转 PDF 可真实使用。', errNone: '请至少选择一张图片。', errFail: '这些文件无法处理,请使用 JPG 或 PNG 图片。', metaReal: (n, kb) => n + ' 页 · ' + kb + ' KB · 在浏览器内生成', saveFail: '文件未保存。', share: '生成分享链接', edOpen: '打开你的 PDF', edOpenSub: '选择要编辑的 PDF。每一页会变成一张图片,你可以在上面添加文字,但不能直接修改原来的文字(可以用色块盖住,再在上面写新文字)。也可以从空白页开始。', errNonePdf: '请选择一个 PDF 文件。', errPdfNoImg: '无法从这个 PDF 读取页面。可能文件有密码或已损坏,或 PDF 读取组件没能加载(请检查网络)。', edChoose: '选择 PDF', edEmpty: '选择图片后,页面会显示在这里。然后添加文字,拖动到合适位置。', edPanel: '文字编辑', edHelp: '先添加文字框,再在页面上拖动。用「覆盖底色」可以盖住下面的原有文字。', selTitle: '选择一段文字', editTitle: '编辑这段文字', sizePt: '文字大小(pt)', colorT: '文字颜色', coverL: '覆盖底色', noCover: '无', coverHelp: '在文字后面铺一块底色,可以盖住页面上原来的内容。', noFile: '尚未选择页面', nPages: (n) => '已载入 ' + n + ' 页', exportPdf: '导出修改后的 PDF', cvTitle: '文件转换', cvLocal: '文件在本地处理', cvDrop: '把图片或 PDF 拖到这里', cvHint: '支持 JPG、PNG、WebP、PDF · 可一次添加多张', cvChoose: '选择图片', cvTo: '转换为', cvMore: '更多设置', cvQ: '画质', cvMax: '最长边', cvBg: '背景色(用于 JPG 和 PDF)', cvOrig: '原始大小', cvStart: '添加图片以开始', cvGo: (n) => '转换 ' + n + ' 张图片', cvBusy: '转换中…', cvDone: '转换完成', cvAll: '全部下载(ZIP)', cvMoreBtn: '再转换一批', cvDl: '下载', cvRm: '移除', cvClear: '清空', cvFail: '部分文件无法转换,请使用 JPG 或 PNG 图片。', cvWebp: '这个浏览器无法生成 WebP 文件,请选择其他格式。', cvFiles: (n) => n + ' 个文件', cvF1: '无需注册', cvF2: '批量处理', cvF3: '浏览器本地转换', cvPdf: '所有图片会合并成一份 PDF。', kzEyebrow: 'PDF COMPRESS', kzTitle: '压缩文件', kzChoose: '选择 PDF 或图片', kzDesc: '在不改变外观的前提下,让图片和以图片为主的 PDF 变小。', kzLv: ['轻度', '推荐', '强力'], kzLvSub: ['画质几乎不变', '体积与画质平衡', '体积最小'], kzLevel: '压缩程度', kzGo: '开始压缩', kzNote: '图片会保持原来的格式、尺寸和颜色(PNG 仍是 PNG)。以图片为主的 PDF(扫描件、照片)会保留原图;以文字为主的 PDF 会改为按页面图片重新生成,因此文字将无法再选取或搜索。', kzNoImg: '这个文件无法压缩。它可能已损坏、有密码保护,或对浏览器来说太大。', kzDone: '压缩完成', kzBefore: '压缩前', kzAfter: '压缩后', kzSaved: (p) => (p > 0 ? '节省 ' + p + '%' : '没有比原文件更小'), kzSame: '这个文件已经很小了,可以试试更强的压缩程度。', kzDl: '下载压缩后的文件', pfEyebrow: 'PDF IMAGE EXPORT', pfTitle: '将 PDF 页面转换为照片', pfDesc: '把 PDF 里的图片取出来,每张单独保存为 JPG 或 PNG。', pfLocal: '本机处理', pfChoose: '选择 PDF 文件', pfNone: '尚未选择文件', pfFmt: '格式', pfRes: '清晰度', pfQ: '画质', pfGo: '转换页面', pfGoNone: '先选择一个 PDF', pfOrig: '原始', pfNote: '适用于任何 PDF,每一页会导出为图片。文字或设计类 PDF 由 PDF 读取组件处理,首次使用需要联网。', pfNoImg: '没有找到可导出的图片。这个 PDF 可能以文字为主,暂时还不支持。', pfNotPdf: '请选择 PDF 文件。', pfCount: (n) => '找到 ' + n + ' 张图片', pfTag: '图片型 PDF', pfTagC: 'PDF 与图片', soonTag: '暂未开放', soonGo: '打开图片转换', menuNote: '「图片转换」可以在 JPG、PNG、WebP 之间转换,也可以把多张图片合成一份 PDF。Word、PowerPoint、Excel、HTML 与 PDF/A 转换,以及合并,暂未开放。PDF 转 JPG 与压缩 PDF 目前适用于扫描件这类以图片为主的 PDF。', addText: '添加文字', delText: '删除文字', blank: '从空白页开始', orBlank: '没有文件?', textL: '文字内容', fontL: '字体', sizeL: '大小', colorL: '颜色', boldL: '粗体', italicL: '斜体', selHint: '先添加文字框,再在页面上拖动它来摆放位置。', pageW: (a, b) => '第 ' + a + ' 页 / 共 ' + b + ' 页', newText: '在这里输入文字', saveNote: '保存的 PDF 是扁平化的:文字会成为页面图片的一部分。', prevP: '上一页', nextP: '下一页', sharing: '上传中…', eBig: '页面太大,无法分享。请减少页数或使用较小的图片。', shareWarn: '生成分享链接会把翻页书的页面上传到我们的服务器,并生成公开链接 — 任何拿到链接的人都能查看,7 天后自动删除。本站其他功能仍然只在你的浏览器内处理。', linkLabel: '分享这个链接', codeLabel: '分享码:', shareNote: '把这个链接发到 WhatsApp 等任何地方,对方在手机浏览器里点开就能自己翻页。链接 7 天后失效。', haveCode: '有分享码?', codePh: '粘贴分享码', open: '打开', eNf: '找不到这个分享码对应的翻页书。', eShare: '无法生成分享链接,请稍后再试。', eOpen: '无法打开这本翻页书。'
       }
     };
     const t = zh ? UI.zh : UI.en;
@@ -1963,24 +1985,54 @@ class Component extends DCLogic {
     const shareFn = async () => {
       const st = this.state || {};
       if (st.shareBusy || !this._blobs) return;
-      this.setState({ shareBusy: true, shareErr: '', shareCode: '', shareWhy: '' });
+      this.setState({ shareBusy: true, shareErr: '', shareCode: '', shareWhy: '', shareProg: 0 });
       let stage = 'start';
       try {
-        stage = 'cap';
-        const assets = await window.claude.use('assets');
-        const db = await window.claude.use('db');
-        if (!assets) throw { code: 'assets_unavailable' };
-        if (!db) throw { code: 'db_unavailable' };
+        stage = 'prep';
+        const toUrl = (b) => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); });
+        const shrink = async (b) => {
+          let cur = b, q = 0.8, sc = 1;
+          for (let t = 0; t < 5 && cur.size > 600000; t++) {
+            const u = URL.createObjectURL(cur);
+            const im = await new Promise((res, rej) => { const x = new Image(); x.onload = () => res(x); x.onerror = rej; x.src = u; });
+            sc *= 0.8; q = Math.max(0.55, q - 0.05);
+            const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * sc); c.height = Math.round(im.naturalHeight * sc);
+            const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(u);
+            cur = await new Promise((res) => c.toBlob(res, 'image/jpeg', q));
+          }
+          if (cur.size > 700000) throw { code: 'too_big' };
+          return cur;
+        };
+        const files = [];
+        let total = 0;
+        for (const b of this._blobs.slice(0, 40)) { const sb = await shrink(b); total += sb.size; files.push(sb); }
+        if (total > 14 * 1024 * 1024) throw { code: 'too_big' };
+        const ar = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(ar);
+        const code = Array.from(ar).map((x) => (x % 36).toString(36)).join('');
+        const exp = new Date(Date.now() + 7 * 86400000).toISOString();
         stage = 'upload';
-        const ids = [];
-        for (const b of this._blobs) { const r = await assets.upload(b, { type: 'image/jpeg' }); ids.push(r.id); }
+        let next = 0, done = 0;
+        const worker = async () => {
+          while (next < files.length) {
+            const n = next++;
+            const d = await toUrl(files[n]);
+            const r = await this._fs('flipbooks/' + code + '/pages?documentId=' + n, 'POST', { fields: { d: { stringValue: d }, expireAt: { timestampValue: exp } } });
+            if (!r.ok) throw { code: 'http_' + r.status };
+            done++; this.setState({ shareProg: Math.round(done / files.length * 100) });
+          }
+        };
+        await Promise.all([worker(), worker(), worker()]);
         stage = 'save';
-        const code = Math.random().toString(36).slice(2, 6) + Math.random().toString(36).slice(2, 6);
         const o = st.opts || {};
-        await db.doc('flipbooks/' + code).set({ assets: ids, np: this._np, ratio: this._ratio, theme: o['flip:0'] || 0, curl: o['flip:1'] || 0, created: Date.now() });
+        const r2 = await this._fs('flipbooks?documentId=' + code, 'POST', { fields: {
+          np: { integerValue: String(files.length) }, ratio: { doubleValue: this._ratio || 0.7 },
+          theme: { integerValue: String(o['flip:0'] || 0) }, curl: { integerValue: String(o['flip:1'] || 0) },
+          created: { timestampValue: new Date().toISOString() }, expireAt: { timestampValue: exp } } });
+        if (!r2.ok) throw { code: 'http_' + r2.status };
         this.setState({ shareBusy: false, shareCode: code });
       } catch (e) {
-        this.setState({ shareBusy: false, shareErr: 'share', shareWhy: stage + ' / ' + ((e && (e.code || e.message)) || 'unknown') });
+        this.setState({ shareBusy: false, shareErr: (e && e.code === 'too_big') ? 'big' : 'share', shareWhy: stage + ' / ' + ((e && (e.code || e.message)) || 'unknown') });
       }
     };
     const openCode = () => { const c = String((this.state || {}).codeIn || '').trim().replace(/[^A-Za-z0-9]/g, ''); if (c) this.openBook(c); };
@@ -2024,7 +2076,7 @@ class Component extends DCLogic {
     const par = (s.cnt || 0) % 2 ? 'A' : 'B';
     const act = (s.cnt || 0) > 0;
     const pageNo = s.fb === 0 ? 1 : Math.min(this._np || 1, s.fb * 2);
-    const errTxt = (k) => (k === 'nf' ? t.eNf : k === 'share' ? t.eShare : k === 'open' ? t.eOpen : '');
+    const errTxt = (k) => (k === 'nf' ? t.eNf : k === 'share' ? t.eShare : k === 'big' ? t.eBig : k === 'open' ? t.eOpen : '');
     const fbKey = [lv.length, this._np, s.opts['flip:0'] || 0, s.opts['flip:1'] || 0, s.opts['flip:2'] || 0, this._ratio].join('|');
     if (lv.length && (!this._fbdoc || this._fbkey !== fbKey)) {
       const pgs = []; lv.forEach((l) => { pgs.push(l.front); if (l.back) pgs.push(l.back); });
@@ -2057,7 +2109,7 @@ class Component extends DCLogic {
       prevL: zh ? '上一页' : 'Previous page', nextL: zh ? '下一页' : 'Next page',
       label: (zh ? '第 ' : 'Page ') + pageNo + (zh ? ' 页 / 共 ' : ' of ') + (this._np || 0) + (zh ? ' 页' : '')
     };
-    const link = 'https://claude.ai/artifact/DQC7yXQ2ftJF4xCZaao9iJ?book=' + (s.shareCode || '');
+    const link = (/claude\.ai/.test(window.location.host) ? 'https://claude.ai/artifact/DQC7yXQ2ftJF4xCZaao9iJ' : window.location.origin + window.location.pathname) + '?book=' + (s.shareCode || '');
     const epg = this._epages || [];
     const ecur = epg[s.epi] || epg[0] || { url: '', w: 8, h: 11 };
     const elist = (s.items[s.epi] || []);
@@ -2555,7 +2607,7 @@ class Component extends DCLogic {
       ed, isEdit: isEdit && s.phase === 2 && epg.length > 0, isEditTool: isEdit, notEdit: !isEdit && !isConv, showOptions: !isEdit, blankPage,
       exportHtml: exportFn, exportO: (s.expBusy || !this._blobs) ? 0.5 : 1, exportLabel: s.expBusy ? L(['Preparing…', '准备中…']) : L(['Export as HTML file', '导出为 HTML 文件']),
       share: shareFn, shareO: s.shareBusy ? 0.6 : 1,
-      shareLabel: s.shareBusy ? t.sharing : t.share,
+      shareLabel: s.shareBusy ? (t.sharing + ' ' + (s.shareProg || 0) + '%') : t.share,
       hasShare: !!s.shareCode, shareCode: s.shareCode, shareLink: link,
       shareErrMsg: errTxt(s.shareErr) + (s.shareErr === 'share' && s.shareWhy ? ' (' + s.shareWhy + ')' : ''),
       selectAll: (e) => { try { e.target.select(); } catch (x) {} },
