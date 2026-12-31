@@ -529,6 +529,15 @@ button{font-family:inherit;cursor:pointer}
         </button>
       </sc-for>
     </div>
+    <div style="margin-top:18px;font-size:12px;font-weight:700;color:var(--brand-t,#4B372D)">{{kp.tgtTitle}}</div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px">
+      <input id="pw-ktgt" type="number" inputmode="numeric" min="10" max="50000" value="{{kp.tgtVal}}" onInput="{{kp.tgtIn}}" placeholder="{{kp.tgtPh}}" aria-label="{{kp.tgtTitle}}" style="width:130px;min-height:46px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:12px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font:500 13px 'Inter',sans-serif;box-sizing:border-box">
+      <span style="font-size:13px;font-weight:600">KB</span>
+      <sc-for list="{{kp.tgtChips}}" as="c" hint-placeholder-count="4">
+        <button class="dk-s" onClick="{{c.pick}}" style="min-height:40px;padding:0 14px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:var(--card,#FFFFFF);color:var(--brand-t,#4B372D);font-size:12px;font-weight:600">{{c.label}}</button>
+      </sc-for>
+    </div>
+    <div style="margin-top:8px;font-size:12px;line-height:1.6;color:var(--sub,#75695C)">{{kp.tgtHint}}</div>
     <button class="mg-in" onClick="{{kp.go}}" style="width:100%;min-height:52px;margin-top:18px;border:0;border-radius:14px;background:{{kp.goBg}};color:#FFFFFF;font-weight:700;font-size:14px;pointer-events:{{kp.goPe}}">{{kp.goLabel}}</button>
     <sc-if value="{{kp.busy}}" hint-placeholder-val="{{false}}"><div role="progressbar" style="margin-top:10px"><div style="height:6px;border-radius:99px;background:var(--line,#E6DDD2);overflow:hidden"><div style="height:100%;width:{{kp.pw}}%;background:#5A6B47;border-radius:99px;transition:width .25s"></div></div><div style="margin-top:6px;font-size:12px;font-weight:600;color:var(--sub,#6B5E54)">{{kp.pt}}</div></div></sc-if>
     <div role="status" style="margin-top:12px;font-size:15px;line-height:1.55;font-weight:700;color:var(--err,#A4472F)">{{kp.err}}</div>
@@ -546,6 +555,7 @@ button{font-family:inherit;cursor:pointer}
           <div style="margin-top:10px;font-size:12px;line-height:1.6;color:var(--sub,#75695C)">{{t.kzSame}}</div>
         </sc-if>
         <button class="mg-in" onClick="{{kp.dl}}" style="width:100%;min-height:52px;margin-top:14px;border:0;border-radius:14px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-weight:700;font-size:13px">{{kp.dlTxt}}</button>
+        <sc-if value="{{kp.missN}}" hint-placeholder-val="{{false}}"><div style="margin-top:10px;font-size:13px;line-height:1.6;color:var(--err,#A4472F)">{{kp.missTxt}}</div></sc-if>
         <sc-if value="{{kp.failN}}" hint-placeholder-val="{{false}}"><div style="margin-top:10px;font-size:14px;line-height:1.6;color:var(--err,#A4472F)">{{kp.failTxt}}</div></sc-if>
       </div>
     </sc-if>
@@ -1705,8 +1715,36 @@ class Component extends DCLogic {
       this.setState({ kf: { name: ok.length > 1 ? ok.length + ' ' + L(['files', '个文件']) : ok[0].name, size: ok.reduce((a, f) => a + f.size, 0), n: ok.length }, kdone: false, kerr: '', kres: null });
     };
     const chooseCmp = () => { const el = document.getElementById('pw-cmp'); if (el) { el.value = ''; el.click(); } };
+    const jpgAt = (c, q) => new Promise((r) => c.toBlob(r, 'image/jpeg', q));
+    const toTargetJpg = async (im, w0, h0, tgt) => {
+      let sc = 1, last = null;
+      for (let n = 0; n < 14; n++) {
+        const w = Math.max(1, Math.round(w0 * sc)), h = Math.max(1, Math.round(h0 * sc));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h);
+        let b = await jpgAt(c, 0.55); last = { blob: b, w, h };
+        if (b && b.size <= tgt) {
+          let lo = 0.55, hi = 0.92, bestB = b;
+          for (let i = 0; i < 5; i++) { const m = (lo + hi) / 2; const bb = await jpgAt(c, m); if (bb && bb.size <= tgt) { lo = m; bestB = bb; } else hi = m; }
+          return { blob: bestB, w, h, ok: true };
+        }
+        if (w <= 24 || h <= 24) break;
+        sc *= 0.82;
+      }
+      return { blob: last.blob, w: last.w, h: last.h, ok: false };
+    };
     const cmpOne = async (f, st, quiet) => {
+      const tgt = Math.round((Number(st.ktgt) || 0) * 1024);
       {
+        if (tgt > 0 && f.size <= tgt) return { blob: f, ext: ((f.name.match(/\.([^.]+)$/) || [0, 'bin'])[1] || 'bin').toLowerCase(), before: f.size, after: f.size };
+        if (tgt > 0 && !/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) {
+          const im = await loadImg(f);
+          let w = im.naturalWidth, h = im.naturalHeight;
+          if (w * h > 64e6) { const k2 = Math.sqrt(64e6 / (w * h)); w = Math.max(1, Math.floor(w * k2)); h = Math.max(1, Math.floor(h * k2)); }
+          const r = await toTargetJpg(im, w, h, tgt);
+          if (!r.blob) throw new Error('blob');
+          return { blob: r.blob, ext: 'jpg', before: f.size, after: r.blob.size, miss: !r.ok };
+        }
         if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) {
           const lvI = KLV[st.klv === undefined ? 1 : st.klv];
           const isPng = /png$/i.test(f.type) || /\.png$/i.test(f.name);
@@ -1728,6 +1766,28 @@ class Component extends DCLogic {
         let imgs = await extractJpegs(u8c, true);
         if (!imgs.length) imgs = await pdfPagesAny(u8c, false, quiet ? null : (i, n) => setProg(i, n), true);
         if (!imgs.length) throw new Error('noimg');
+        if (tgt > 0) {
+          const TS = [{ q: 0.78, cap: 3000 }, { q: 0.6, cap: 2200 }, { q: 0.5, cap: 1600 }, { q: 0.42, cap: 1200 }, { q: 0.35, cap: 900 }, { q: 0.3, cap: 700 }];
+          let bestPdf = null;
+          for (let ti = 0; ti < TS.length; ti++) {
+            const tl = [];
+            for (const raw of imgs) {
+              const rb2 = new Blob([raw], { type: 'image/jpeg' });
+              try {
+                const im = await loadImg(rb2); const k = Math.min(1, TS[ti].cap / Math.max(im.naturalWidth, im.naturalHeight));
+                const cw = Math.max(1, Math.round(im.naturalWidth * k)), ch = Math.max(1, Math.round(im.naturalHeight * k));
+                const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+                const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch); g.drawImage(im, 0, 0, cw, ch);
+                const bl = await jpgAt(c, TS[ti].q); tl.push({ w: cw, h: ch, bytes: new Uint8Array(await bl.arrayBuffer()) });
+              } catch (err) { continue; }
+            }
+            if (!tl.length) throw new Error('noimg');
+            bestPdf = buildPdf(tl, 2, 0);
+            if (bestPdf.length <= tgt) break;
+          }
+          if (bestPdf.length >= f.size) return { blob: f, ext: 'pdf', before: f.size, after: f.size };
+          return { blob: new Blob([bestPdf], { type: 'application/pdf' }), ext: 'pdf', before: f.size, after: bestPdf.length, miss: bestPdf.length > tgt };
+        }
         const lv = KLV[st.klv === undefined ? 1 : st.klv];
         const list = [];
         let ki = 0;
@@ -1757,7 +1817,7 @@ class Component extends DCLogic {
       const st = this.state || {}; const files = this._kfiles || (this._kfile ? [this._kfile] : []);
       if (!files.length || st.kbusy) return;
       this.setState({ kbusy: true, kdone: false, kerr: '', bn: 0, bof: 0 }); await tick();
-      const outs = []; let before = 0, after = 0; const used = {};
+      const outs = []; let before = 0, after = 0, miss = 0; const used = {};
       try {
         for (let i = 0; i < files.length; i++) {
           const f = files[i];
@@ -1765,12 +1825,12 @@ class Component extends DCLogic {
           try {
             const r = await cmpOne(f, st, files.length > 1);
             let nm = f.name.replace(/\.[^.]+$/, '') + '-compressed.' + r.ext; if (used[nm]) { used[nm]++; nm = nm.replace(/(\.[^.]+)$/, '-' + used[nm] + '$1'); } else used[nm] = 1;
-            outs.push({ name: nm, blob: r.blob }); before += r.before; after += r.after;
+            outs.push({ name: nm, blob: r.blob }); before += r.before; after += r.after; if (r.miss) miss++;
           } catch (err) { /* skip files that cannot be compressed */ }
         }
         if (!outs.length) { this.setState({ kbusy: false, kerr: 'noimg' }); return; }
         this._kouts = outs;
-        this.setState({ kbusy: false, kdone: true, kres: { before, after, pages: outs.length, fail: files.length - outs.length } });
+        this.setState({ kbusy: false, kdone: true, kres: { before, after, pages: outs.length, fail: files.length - outs.length, miss } });
       } catch (err) { this.setState({ kbusy: false, kerr: 'noimg' }); }
     };
     const convert = async (list) => {
@@ -2655,6 +2715,10 @@ class Component extends DCLogic {
       name: s.kf ? s.kf.name + ' · ' + fmtKB(s.kf.size) : t.pfNone,
       levels: [0, 1, 2].map((i) => ({ name: t.kzLv[i] ? L([t.kzLv[i], t.kzLv[i]]) : '', sub: t.kzLvSub[i], on: s.klv === i, bg: s.klv === i ? 'var(--tint,#F6EEE3)' : 'var(--card,#FFFFFF)', bd: s.klv === i ? 'var(--brand-b,#4B372D)' : 'var(--line,#E4DED3)', sw: s.klv === i ? '2px' : '1px', pick: () => this.setState({ klv: i, kdone: false }) })),
       choose: chooseCmp, onPick: onCmpPick, go: runCmp,
+      tgtTitle: L(['Target size (optional)', '目标大小(可选)']), tgtVal: s.ktgt || '', tgtPh: L(['e.g. 200', '例如 200']),
+      tgtIn: (e) => this.setState({ ktgt: e.target.value, kdone: false }),
+      tgtChips: [50, 100, 200, 500, 1000].map((v) => ({ label: v >= 1000 ? '1 MB' : v + ' KB', pick: () => this.setState({ ktgt: String(v), kdone: false }) })),
+      tgtHint: L(['Leave empty to use the level above. With a target, each image or PDF is shrunk to fit under that size (images become JPG; transparency turns white). Files already smaller are kept as is.', '留空则使用上面的压缩程度。填写目标后,每张图片或每个 PDF 会被压到该大小以内(图片会转为 JPG,透明部分变白);本来就更小的文件保持不变。']),
       busy: !!s.kbusy, pw: pw(), pt: pt(),
       goLabel: s.kbusy ? t.cvBusy : s.kf ? t.kzGo : t.pfGoNone,
       goBg: s.kf && !s.kbusy ? 'var(--brand-b,#4B372D)' : 'var(--dis,#CBB9AD)', goPe: s.kf && !s.kbusy ? 'auto' : 'none',
@@ -2665,6 +2729,7 @@ class Component extends DCLogic {
       same: !!(kr && kr.after >= kr.before),
       dl: async () => { const o = this._kouts || []; if (!o.length) return; if (o.length === 1) { saveBlob(o[0].name, o[0].blob); return; } const ents = []; for (const x of o) ents.push({ name: x.name, bytes: new Uint8Array(await x.blob.arrayBuffer()) }); saveBlob('thefile-compressed.zip', zipStore(ents)); },
       dlTxt: (kr && kr.pages > 1) ? L(['Download all (ZIP)', '全部下载(ZIP)']) : t.kzDl,
+      missN: !!(kr && kr.miss), missTxt: kr && kr.miss ? L([kr.miss + ' file(s) could not reach the target; the smallest achievable result is provided.', kr.miss + ' 个文件无法达到目标大小,已提供能做到的最小结果。']) : '',
       failTxt: kr && kr.fail ? L([kr.fail + ' file(s) could not be compressed and were skipped.', kr.fail + ' 个文件无法压缩,已跳过。']) : '',
       failN: kr && kr.fail ? kr.fail : 0,
     };
