@@ -713,7 +713,7 @@ class Component extends DCLogic {
         fcProduct: 'Product', fcUse: 'Use', fcAbout: 'About', toTop: 'Back to top ↑',
         sub: 'Drop your files. We do the rest. No sign-up, no watermarks, no quality loss.',
         convType: 'Conversion type',
-        chooseFiles: "Choose Files — It's Free",
+        chooseFiles: "Choose Files",
         dragHint: 'or drag & drop here · JPG, PNG, PDF up to 100MB',
         converting: 'Converting…', localNote: 'Processing in your browser. Nothing is uploaded.',
         doneMeta: '3 pages · saved 3.2 MB', convertMore: 'Convert more',
@@ -755,7 +755,7 @@ class Component extends DCLogic {
         contactSales: 'Contact Sales',
         faqEyebrow: 'FAQ', faqH2: 'Quick answers.',
         ctaA: "Your files are waiting. Let's make them ", ctaB: 'perfect.',
-        ctaBtn: 'Convert Now — Free', ctaSmall: 'No credit card. No sign-up. Takes 10 seconds.',
+        ctaBtn: 'Convert Now', ctaSmall: 'No credit card. No sign-up. Takes 10 seconds.',
         footDesc: 'Perfect PDFs and images, right in your browser.',
         footTools: 'Tools', footCompany: 'Company', privacy: 'Privacy Policy', terms: 'Terms', langBtn: '中文'
       },
@@ -772,7 +772,7 @@ class Component extends DCLogic {
         fcProduct: '产品', fcUse: '使用', fcAbout: '关于', toTop: '返回顶部 ↑',
         sub: '拖入文件,剩下的交给我们。无需注册、无水印、不损画质。',
         convType: '转换类型',
-        chooseFiles: '选择文件,免费使用',
+        chooseFiles: '选择文件',
         dragHint: '或将文件拖放到此处 · 支持 JPG、PNG、PDF,最大 100MB',
         converting: '转换中…', localNote: '在浏览器内处理,不会上传任何文件。',
         doneMeta: '3 页 · 节省 3.2 MB', convertMore: '继续转换',
@@ -814,7 +814,7 @@ class Component extends DCLogic {
         contactSales: '联系销售',
         faqEyebrow: '常见问题', faqH2: '快速解答。',
         ctaA: '你的文件正在等待,让我们把它们变得', ctaB: '完美。',
-        ctaBtn: '立即免费转换', ctaSmall: '无需信用卡,无需注册,只需 10 秒。',
+        ctaBtn: '立即转换', ctaSmall: '无需信用卡,无需注册,只需 10 秒。',
         footDesc: '在浏览器里,把图片和 PDF 做到完美。',
         footTools: '工具', footCompany: '公司', privacy: '隐私政策', terms: '条款', langBtn: 'EN'
       }
@@ -1045,15 +1045,15 @@ class Component extends DCLogic {
 
     // faq
     const faqData = zh ? [
-      { q: '真的免费吗?', a: '是的。日常使用免费,无水印,无需注册。' },
-      { q: '我的文件安全吗?', a: '转换在你的浏览器内完成,文件不会经过我们的服务器。' },
+      { q: '需要付费吗?', a: '目前可以免费使用,无水印,无需注册。以后我们可能会推出付费功能;如果有,会在网站上清楚说明。' },
+      { q: '我的文件安全吗?', a: '文件在你的浏览器内处理,不会上传到我们的服务器。唯一的例外是你主动生成的翻页书分享链接。' },
       { q: '画质会下降吗?', a: '不会。图片以原始分辨率嵌入。' },
-      { q: '有文件大小限制吗?', a: '免费版每个文件 20MB,Pro 最高 2GB。' }
+      { q: '有文件大小限制吗?', a: '我们没有设定固定上限;很大的文件能否处理取决于你设备的内存。' }
     ] : [
-      { q: 'Is it really free?', a: 'Yes. Free for everyday use, with no watermark and no sign-up.' },
-      { q: 'Are my files safe?', a: 'Conversion runs in your browser. Your files never touch our servers.' },
+      { q: 'Is it free?', a: 'It is free to use right now, with no watermark and no sign-up. We may add paid features in the future; if we do, we will say so clearly on the site.' },
+      { q: 'Are my files safe?', a: 'Files are processed in your browser and are not uploaded to our servers. The one exception is a flipbook share link that you choose to create.' },
       { q: 'Will quality drop?', a: 'No. Images are embedded at original resolution.' },
-      { q: 'Is there a file limit?', a: 'Free: 20MB per file. Pro: up to 2GB.' }
+      { q: 'Is there a file limit?', a: 'We do not set a fixed limit; very large files depend on your device’s memory.' }
     ];
     const faqs = faqData.map((f, i) => ({
       q: f.q,
